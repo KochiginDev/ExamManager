@@ -1,0 +1,39 @@
+/* 32. Поиск с двумя независимыми компактными панелями. */
+.search-tool-area {display:grid;gap:8px;min-width:0;}
+.search-tool-row {display:flex;align-items:center;gap:9px;min-width:0;}
+.search-tool-row .task-search-field {flex:1;min-width:0;}
+.search-tool-buttons {display:flex;gap:7px;flex:none;align-items:center;}
+.search-tool-button-wrap {position:relative;display:flex;}
+button.search-tool-button.secondary {position:relative;display:grid;place-items:center;box-sizing:border-box;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border:1px solid #e6c6d9;border-radius:50%;background:#fffafd;color:#652143;flex:none;}
+.search-tool-button svg {width:21px;height:21px;}
+button.search-tool-button.secondary:hover,button.search-tool-button.secondary[aria-expanded="true"] {background:#f4dfed;border-color:#b66e98;}
+button.search-tool-button.secondary.has-selection {background:#f7e6f0;border-color:#b66e98;}
+.search-tool-button.has-selection::after {content:"";position:absolute;right:2px;top:2px;width:8px;height:8px;background:#851f56;border:1px solid #fff;border-radius:50%;}
+.search-tool-tip {position:absolute;top:calc(100% + 6px);right:0;z-index:5;pointer-events:none;opacity:0;visibility:hidden;white-space:nowrap;padding:5px 9px;border-radius:7px;background:#652143;color:white;font-size:.78rem;line-height:1.35;transition:opacity .12s,visibility .12s;}
+.search-tool-button:hover + .search-tool-tip,.search-tool-button:focus-visible + .search-tool-tip {opacity:1;visibility:visible;}
+.task-tools .task-tools-grid.task-tools-controls.separate-tools {grid-template-columns:minmax(0,1fr);margin:0;padding:12px;border:1px solid #ead8e3;border-radius:12px;background:#fffafd;gap:0;}
+.task-tools .separate-tools .task-tool.filter-tool,.task-tools .separate-tools .task-tool.sort-tool {margin:0;padding:0;border:0;}
+.task-tools .separate-tools .task-tool.sort-tool {display:flex;flex-flow:row wrap;align-items:center;gap:10px 18px;}
+.task-tools .separate-tools .sort-tool h2,.task-tools .separate-tools .sort-tool .sort-choices,.task-tools .separate-tools .sort-tool .admin-measurements {flex-basis:100%;min-width:0;}
+.task-tools .separate-tools .sort-tool .admin-measurements {border-top:1px solid #efdfeb;padding-top:8px;}
+.task-tools .separate-tools[hidden],.task-tools .separate-tools .task-tool[hidden] {display:none!important;}
+@media(max-width:480px){.search-tool-row{gap:6px;}.search-tool-buttons{gap:5px;}.task-tools .separate-tools .task-filter-grid.filter-pills{grid-template-columns:repeat(2,minmax(0,1fr));}.task-tools .separate-tools .filter-pills label{padding:5px 6px;}}
+@media(max-width:340px){.task-tools .separate-tools .task-filter-grid.filter-pills{grid-template-columns:1fr;}}
+
+/* Описание — обычный текст карточки, многоточие является кнопкой раскрытия. */
+.task-description-inline {min-width:0;width:100%;color:#72596a;}
+.task-description-inline:empty {display:none;}
+.task-description-inline .description-text,.task-description-inline .description-error {margin:0;font-size:.94rem;line-height:1.55;overflow-wrap:anywhere;}
+/* Полный текст ограничен по высоте; верхняя стрелка вне области прокрутки. */
+.task-description-inline .description-preview {max-width:100%;}
+.task-description-inline .description-preview-end {white-space:nowrap;display:inline-block;}
+.task-description-inline .description-expanded {display:grid;justify-items:start;gap:4px;min-width:0;width:100%;}
+.task-description-inline .description-text.is-expanded {white-space:pre-wrap;max-width:100%;width:100%;max-height:16rem;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;}
+.task-description-inline button.description-collapse.description-more.secondary {display:inline-flex;align-items:center;justify-content:center;min-height:26px;min-width:28px;padding:2px 4px;}
+.task-description-inline .description-collapse svg {width:18px;height:18px;}
+.task-description-inline .description-loading {display:block;min-height:1.45em;}
+.task-description-inline button.description-more.secondary {display:inline;vertical-align:baseline;min-height:0;min-width:0;width:auto;height:auto;line-height:inherit;padding:0 3px;margin:0;border:0;border-radius:4px;background:transparent;color:#851f56;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;}
+.task-description-inline button.description-more.secondary:hover {background:#f7e6f0;text-decoration:underline;}
+.task-description-inline button.description-more.secondary:focus-visible,.search-tool-button:focus-visible {outline:2px solid #851f56;outline-offset:2px;}
+.task-description-inline .description-error {font-size:.84rem;}
+.ranking-task .task-description-inline {margin-top:2px;}

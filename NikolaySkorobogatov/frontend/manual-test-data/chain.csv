@@ -1,0 +1,4 @@
+name,description,priority,deadline,estimatedDurationMinutes,taskKey,dependencyKeys
+Цепочка А,Первый шаг,3,,30,a,
+Цепочка Б,Второй шаг,9,,20,b,a
+Цепочка В,Третий шаг,10,,15,c,b

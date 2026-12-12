@@ -1,0 +1,240 @@
+/* Множественный выбор задач */
+.recommendation-choices { max-height: min(45dvh, 340px); padding: 5px; }
+.recommendation-choices .check-option { border: 1px solid #ead2e0; padding: 9px; border-radius: 9px; }
+.recommendation-choices .check-option:has(input:checked) { background: #f9e9f1; border-color: #b56991; }
+.recommendation-choices .task-status { font-size: .8rem; padding: 3px 8px; }
+
+/* Названия и управление участниками */
+.task-form-body { border:0; margin:0; padding:0; min-width:0; }
+.detail-meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:0; }
+.detail-meta div { border:1px solid #e6bed5; border-radius:12px; padding:10px; }
+.detail-meta dt { font-size:.85rem; color:#72596a; }.detail-meta dd { margin:4px 0 0; font-weight:600; }
+.task-name { flex: 1 1 14ch; min-width: 0; color: #302333; text-decoration: none; }
+.task-detail-page h2 { font-size: 1.15rem; }
+.read-task-link { color: #652143; font-size: .92rem; font-weight: 600; }
+.member-edit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border: 1px solid #ead2e0; border-radius: 9px; }
+.member-edit-row strong { flex: 1 1 110px; overflow-wrap: anywhere; }
+.member-edit-row select { width: auto; flex: 1 1 120px; }
+.member-edit-row button { font-size: .9rem; padding: 6px 10px; }
+
+/* Режимы рекомендаций */
+.recommendation-controls { border: 1px solid #efbfd7; border-radius: 14px; padding: clamp(12px, 3vw, 22px); background: #fffafd; }
+.recommendation-controls h2 { font-size: 1.2rem; }
+.plan-modes { gap: 8px; }
+.plan-modes button { flex: 1 1 155px; }
+.plan-selection { background: white; }
+
+.task-action-hint { color: #72596a; font-size: .86rem; }
+button.danger-action:disabled { cursor: not-allowed; }
+
+.task-reading { min-width: 0; width: 100%; }
+.task-description { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid #e8cbdc; background: #fffafd; border-radius: 12px; min-width:0; }
+.task-description h3 { font-size: .92rem; color: #72596a; }
+.task-description .note { line-height: 1.65; }
+button.read-action { color: #652143; }
+.task-description button { justify-self: start; }
+
+
+.task-card { gap: 12px; padding: clamp(16px, 3vw, 24px); }
+.task-card-heading { align-items: flex-start; }
+.task-card-heading h2 { font-size: clamp(19px, 2.4vw, 24px); }
+.task-card-meta { gap: 8px 12px; }
+.task-card-tags .tag { font-size: .86rem; overflow-wrap:anywhere; max-width:100%; }
+.task-card .task-reading { border-top: 1px solid #f0dfeb; padding-top: 12px; }
+.task-actions { gap: 8px; }
+.task-actions button { min-height: 40px; padding: 7px 12px; font-size: .92rem; }
+.task-actions .danger-action { margin-left:auto; }
+@media (max-width: 560px) { .task-actions { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); } .task-actions button { width:100%; padding:8px; } .task-actions .danger-action { margin-left:0; } }
+
+
+.task-results[aria-busy="true"] { opacity: .7; }
+
+.priority-bar { display:flex; height:38px; border-radius:10px; outline:1px solid #e6bed5; }
+.priority-segment { min-width:0; position:relative; }
+.priority-segment:first-child { border-radius:10px 0 0 10px; }
+.priority-segment:last-child { border-radius:0 10px 10px 0; }
+.priority-segment:only-child { border-radius:10px; }
+.priority-tip { display:none; position:absolute; z-index:5; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); width:max-content; max-width:210px; padding:8px; border-radius:8px; background:#392332; color:white; font-size:.85rem; }
+.priority-segment:hover .priority-tip,.priority-segment:focus .priority-tip { display:block; }
+.priority-legend { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px 18px; }
+.priority-swatch { flex:none; width:15px; height:15px; border-radius:4px; }
+.priority-legend strong { margin-left:auto; }
+
+
+
+.import-control { display:grid; gap:5px; max-width:100%; }
+.import-control p { text-align:left; font-size:.9rem; }
+.import-error { white-space:pre-wrap; overflow-wrap:anywhere; }
+
+
+
+.import-notice { padding: 10px 14px; border: 1px solid #9dbba8; background: #eaf6ed; border-radius: 10px; justify-content: space-between; }
+
+
+/* Читаемость и адаптивность без сторонней CSS-библиотеки. */
+.task-form-dialog .task-form-body { min-width:0; }
+.task-form-dialog label, .task-form-dialog fieldset { min-width:0; }
+.task-form-dialog textarea { min-height: 120px; line-height:1.55; }
+.task-detail-page .note { border:1px solid #ead2e0; border-radius:12px; padding:16px; background:#fffafd; }
+.task-card .task-name, .record-name, .tag { overflow-wrap:anywhere; }
+@media (max-width:540px) { .task-filter-grid { grid-template-columns:1fr; } .task-tools-actions { width:100%; } .task-tools-actions > * { flex:1 1 100%; } .task-tools-actions .import-control button { width:100%; } .ranking-list > li { gap:8px; padding:10px; } }
+
+
+/* Поиск на всю ширину, фильтры и сортировка ниже. */
+.task-search { display:grid; gap:8px; min-width:0; }
+.task-search h2 { font-size:18px; }
+.task-search-field { position:relative; }
+.task-search-field svg { position:absolute; left:15px; top:50%; transform:translateY(-50%); width:21px; height:21px; color:#82536e; pointer-events:none; }
+.task-search-field input { width:100%; min-width:0; min-height:50px; padding-left:46px; background:#fffafd; }
+.task-search-info { color:#72596a; min-height:22px; }
+.task-tools-grid.task-tools-controls { grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); align-items:stretch; gap:14px; }
+.task-tools-controls .task-tool { background:#fffafd; padding:16px; }
+.task-tools-controls .task-filter-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.task-tools-controls .task-filter-grid label:nth-last-child(-n+2) { grid-column:auto; }
+@media (max-width:850px) { .task-tools-controls .task-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:650px) { .task-tools-grid.task-tools-controls { grid-template-columns:1fr; } }
+@media (max-width:420px) { .task-tools-controls .task-filter-grid { grid-template-columns:1fr; } }
+
+/* Сохранённые связи отделены от новой цепочки. */
+.chain-dialog { width:min(760px, calc(100% - 32px)); }
+.chain-current { color:#72596a; overflow-wrap:anywhere; }
+.chain-existing { display:grid; gap:10px; padding:16px; border:1px solid #e7bfd4; background:#fffafd; border-radius:12px; }
+.chain-existing-group { display:grid; gap:5px; }
+.chain-existing-group ul { padding-left:20px; overflow-wrap:anywhere; }
+.chain-existing-group small,.chain-existing > small { color:#72596a; }
+.chain-saved { background:#f4edf1 !important; border-color:#e1cbd8 !important; }
+.chain-saved small { color:#72596a; text-align:right; flex:0 1 auto; }
+.chain-preview { padding:12px; background:#f7eaf1; border-radius:10px; overflow-wrap:anywhere; }
+.chain-picker .check-option { flex-wrap:wrap; }
+.chain-picker .record-name { min-width:0; }
+
+.task-link-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:10px; }
+.task-link-summary > div { background:#fffafd; border:1px solid #efdfeb; border-radius:9px; padding:10px 12px; font-size:.88rem; overflow-wrap:anywhere; }
+.task-link-summary strong { display:block; color:#72596a; margin-bottom:4px; }
+.task-link-summary ul { padding-left:18px; }
+
+/* Независимые группы зависимостей и необязательная последовательность. */
+.dependency-group { border:1px solid #e7bfd4; border-radius:12px; padding:14px; background:#fffafd; min-width:0; }
+.dependency-group h3 { font-size:1rem; color:#652143; }
+.dependency-group p,.dependency-group small { color:#72596a; font-size:.9rem; }
+.dependency-group .check-option { flex-wrap:wrap; }
+.dependency-group .check-option small { margin-left:auto; }
+
+.link-mode-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.link-mode-options button { font-size:.9rem; padding:8px; }
+.chain-preview ul { padding-left:20px; }
+@media (max-width:520px) { .link-mode-options { grid-template-columns:1fr; } }
+
+/* Плашка статуса — настоящий выпадающий список, без отдельной кнопки. */
+select.task-status-picker { font-size:.94rem; min-height:36px; width:auto; padding:5px 28px 5px 12px; border-width:1px; border-style:solid; }
+select.task-status-picker:disabled { opacity:.65; cursor:wait; }
+
+/* Связи раскрываются в карточке, а не во всплывающей подсказке. */
+.task-links-disclosure { flex-basis:100%; min-width:0; gap:9px; }
+button.task-links-toggle { display:inline-flex; gap:8px; align-items:center; justify-self:start; min-height:38px; padding:4px 10px 4px 5px; font-size:.9rem; }
+.task-links-toggle .blocked-trigger,.task-links-symbol { flex:none; width:26px; height:26px; min-width:26px; min-height:26px; display:inline-grid; place-items:center; border-radius:50%; font-weight:800; }
+.task-links-symbol { background:#e9e1eb; color:#652143; }
+.task-link-summary { border-top:1px solid #efdfeb; padding-top:10px; }
+.task-link-summary .record-list { list-style:none; padding-left:0; display:grid; gap:8px; }
+.task-link-summary .task-status { font-size:.78rem; padding:3px 8px; }
+
+/* Три видимые строки выбора, остальные доступны прокруткой. */
+.choice-list.compact-choice-list { display:flex; flex-direction:column; gap:4px; max-height:calc(3 * 44px + 2 * 4px); overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; padding:0 5px 0 0; }
+.compact-choice-list .check-option { flex:0 0 44px; min-height:44px; height:44px; flex-wrap:nowrap; padding:5px 7px; border:1px solid #efdfeb; border-radius:7px; min-width:0; }
+.compact-choice-list .record-name { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.compact-choice-list .check-option small { flex:0 1 auto; font-size:.72rem; color:#72596a; line-height:1.15; max-width:42%; text-align:right; }
+.compact-choice-list .task-status { white-space:nowrap; font-size:.73rem; }
+.compact-choice-list .unavailable-choice { background:#f6f1f4; color:#72596a; cursor:not-allowed; }
+.compact-chain-preview { max-height:112px; overflow-y:auto; }
+.chain-existing-group ul { max-height:110px; overflow-y:auto; }
+@media (max-width:480px) { .compact-choice-list .task-status { display:none; } .compact-choice-list .check-option small { max-width:45%; } }
+
+/* Иконка связи в правом верхнем углу карточки. */
+.task-link-heading { display:flex; align-items:flex-start; gap:10px; min-width:0; }
+.task-link-heading-content { flex:1 1 0; min-width:0; }
+button.task-links-toggle { display:inline-grid; place-items:center; flex:0 0 32px; width:32px; height:32px; min-height:32px; padding:0; margin-left:auto; border-radius:50%; font-size:1.1rem; line-height:1; }
+button.task-links-toggle svg { width:18px; height:18px; }
+button.task-links-toggle.is-blocked { background:#fff0c7; color:#754700; border-color:#c49735; font-weight:800; }
+button.task-links-toggle[aria-expanded="true"] { box-shadow:0 0 0 2px #d5a5c1; }
+.task-links-disclosure { gap:8px; }
+
+.ranking-task .task-link-heading { align-items:center; }
+.ranking-task .task-link-heading-content { overflow-wrap:anywhere; }
+.ranking-task .task-links-disclosure { min-width:0; }
+
+/* Фильтры и сортировка свернуты при открытии списка. */
+.task-tools-disclosure { display:grid; gap:12px; min-width:0; }
+button.task-controls-toggle { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:9px 13px; border:1px solid #efcede; background:#fffafd; text-align:left; }
+.task-controls-toggle .controls-label { flex:1; font-weight:600; }
+.task-controls-toggle small { color:#72596a; font-size:.76rem; font-weight:400; }
+.task-controls-toggle svg { width:18px; height:18px; flex:none; }
+.task-controls-toggle[aria-expanded="true"] svg { transform:rotate(180deg); }
+#task-tools-controls[hidden] { display:none; }
+@media(max-width:480px) { .task-controls-toggle small { max-width:95px; line-height:1.2; } }
+
+/* Системные теги можно назначать, но нельзя менять в справочнике. */
+.system-tag-label { color:#72596a; font-size:.75rem; font-weight:400; line-height:1.2; text-align:right; flex:0 1 auto; }
+.tag-choice-name { flex:1 1 0; min-width:0; overflow-wrap:anywhere; }
+
+/* Список тегов в форме: около трёх строк, остальные доступны при прокрутке. */
+.choice-list.tag-choice-list { display:flex; flex-direction:column; gap:4px; max-height:calc(3 * 44px + 2 * 4px); overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; padding:0 5px 0 0; }
+.tag-choice-list .check-option { flex:0 0 auto; min-height:44px; padding:5px 7px; border:1px solid #efdfeb; border-radius:7px; min-width:0; }
+.tag-choice-list .system-tag-label { max-width:42%; }
+
+/* Дополнительные поля формы свернуты по умолчанию, как фильтры списка. */
+.form-disclosure { min-width:0; border:1px solid #e6bed5; border-radius:12px; background:#fffafd; }
+.form-disclosure-title { display:flex; align-items:center; gap:10px; min-height:44px; padding:10px 13px; font-weight:600; color:#652143; cursor:pointer; list-style:none; border-radius:11px; }
+.form-disclosure-title::-webkit-details-marker { display:none; }
+.form-disclosure-title::marker { content:''; }
+.form-disclosure-title > span { flex:1; min-width:0; overflow-wrap:anywhere; }
+.form-disclosure-title > svg { width:18px; height:18px; flex:none; }
+.form-disclosure[open] > .form-disclosure-title > svg { transform:rotate(180deg); }
+.form-disclosure[open] > .form-disclosure-title { border-bottom:1px solid #efdfeb; border-radius:11px 11px 0 0; }
+.form-disclosure-title:hover { background:#f7eaf1; }
+.form-disclosure-count { background:#f7eaf1; border-radius:999px; padding:2px 8px; color:#652143; font-size:.78rem; font-weight:600; }
+.form-disclosure-body { min-width:0; padding:12px 14px 14px; }
+
+/* Оценка длительности */
+.duration-field {display:grid; gap:5px; background:#fffafd; border:1px solid #efdfeb; border-radius:10px; padding:10px 12px;}
+.duration-label {font-weight:600; color:#652143; display:flex; align-items:center; gap:8px;}
+.duration-label small {font-weight:400; color:#72596a;}
+.duration-inputs {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
+.duration-inputs label {font-size:.84rem;}
+.duration-chip {display:inline-flex; align-items:center; font-size:.86rem; color:#72596a; white-space:nowrap;}
+
+.member-count {display:inline-flex; align-items:center; gap:4px; color:#652143; font-size:.82rem; white-space:nowrap; background:#f7eaf1; border-radius:20px; padding:3px 8px;}
+
+/* Поиск участников */
+.member-picker {gap:8px;}
+.member-search-results {max-height:150px; overflow:auto; display:grid; gap:4px; scrollbar-gutter:stable;}
+.member-search-results small {padding:6px; color:#72596a;}
+.member-result {display:flex; align-items:center; gap:9px; text-align:left; min-height:40px; padding:5px 8px; width:100%;}
+.member-result strong {flex:1; overflow-wrap:anywhere;}
+.member-avatar {display:inline-flex; flex:none; width:30px; height:30px; align-items:center; justify-content:center; border-radius:50%; background:#f1dce9; color:#652143; font-weight:700; font-size:.9rem;}
+.member-selection {display:grid; gap:8px; border:1px solid #e7bfd4; padding:9px; border-radius:10px; background:#fff;}
+.member-add-controls {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px;}
+.member-edit-row {gap:8px; padding:6px 0;}
+.member-edit-row strong {overflow-wrap:anywhere;}
+.icon-action {min-width:32px; width:32px; height:32px; padding:0; display:inline-flex; justify-content:center; align-items:center; font-size:1.15rem; flex:none;}
+
+/* Связи: короткие заголовки и подсказки вместо длинных абзацев. */
+.dependency-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;}
+.dependency-grid .dependency-group {padding:9px;gap:7px;}
+.dependency-heading,.dependency-intro {display:flex;align-items:center;gap:7px;justify-content:space-between;}
+.dependency-heading h3 {margin:0;font-size:.92rem;line-height:1.25;}
+.dependency-heading h3 small {display:inline-block;background:#f1dce9;padding:2px 6px;border-radius:20px;}
+.dependency-intro {font-size:.85rem;color:#72596a;}
+.help-tip {position:relative;display:inline-flex;flex:none;vertical-align:middle;}
+.help-icon {display:inline-flex;justify-content:center;align-items:center;width:22px;height:22px;min-width:22px;padding:0;border-radius:50%;background:#f7eaf1;color:#652143;border:1px solid #d5aac3;font-size:.8rem;font-weight:700;}
+.help-bubble {display:none;position:absolute;z-index:10;right:0;top:calc(100% + 5px);width:min(240px,65vw);padding:9px 11px;background:#4d263c;color:#fff;border-radius:8px;font-size:.78rem;line-height:1.4;font-weight:400;box-shadow:0 4px 15px #47263b33;}
+.help-tip:hover .help-bubble,.help-tip:focus-within .help-bubble,.help-bubble.is-open {display:block;}
+.dependency-grid .compact-choice-list .check-option {padding:4px;gap:5px;}
+.dependency-grid .compact-choice-list small {max-width:45%;}
+.chain-dialog .stack {gap:9px;}
+.chain-dialog .chain-existing {padding:8px 11px;}
+.chain-dialog .chain-existing summary {font-weight:600;color:#652143;cursor:pointer;}
+.chain-dialog .chain-picker {padding:8px;}
+.chain-dialog .chain-current {margin:0;}
+.chain-dialog .link-mode-options button {font-size:.85rem;padding:8px;}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+@media(max-width:620px){.dependency-grid{grid-template-columns:1fr;}}

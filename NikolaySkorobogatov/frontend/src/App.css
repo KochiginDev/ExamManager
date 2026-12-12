@@ -1,0 +1,10 @@
+/* Порядок подключения сохраняет каскад исходного оформления. */
+@import './styles/01-base.css';
+@import './styles/02-task-interface.css';
+@import './styles/03-choices-and-layout.css';
+@import './styles/04-admin-and-dialogs.css';
+@import './styles/05-algorithm-timings.css';
+@import './styles/06-compact-layout.css';
+@import './styles/07-search-and-description.css';
+@import './styles/08-import-and-users.css';
+@import './styles/09-preparation.css';
