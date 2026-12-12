@@ -1,0 +1,118 @@
+/* Замеры только в административном интерфейсе. */
+.admin-measurements { border-top: 1px solid #ead5e1; padding-top: 12px; }
+.task-search-info:has(.execution-time) { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+.admin-comparison { padding: 10px 0; }
+.admin-comparison-scroll { overflow-x:auto; }
+.admin-comparison-table { width:100%; border-collapse:collapse; font-size: .9rem; font-variant-numeric:tabular-nums; }
+.admin-comparison-table th,.admin-comparison-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #ead5e1; }
+.admin-comparison-table th { background:#fbf5f9; color:#652143; }
+.admin-comparison-table th:last-child,.admin-comparison-table td:last-child { text-align:right; }
+
+/* Панель измерений администратора (личные и общие задачи). */
+.admin-timing-panel .task-tools-grid.task-tools-controls {grid-template-columns: minmax(0,1.35fr) minmax(0,1fr);}
+.admin-timing-panel .task-tool {display:flex;flex-direction:column;gap:12px;min-width:0;}
+.admin-timing-panel .task-tool label {margin:0;}
+.admin-sort-time {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid #e7c7d8;border-radius:10px;background:#f7eaf1;color:#652143;font-size:.86rem;}
+.admin-sort-time strong {font-variant-numeric:tabular-nums;white-space:nowrap;}
+.admin-insight-controls {padding:16px;border:1px solid #ead5e1;border-radius:12px;background:#fffafd;gap:12px;align-items:flex-end;}
+.admin-comparison {padding:14px;border:1px solid #ead5e1;border-radius:12px;background:#fffafd;gap:12px;}
+.admin-comparison .heading>strong {color:#652143;font-size:1rem;}
+.admin-comparison .heading .row {gap:8px;}
+.comparison-value {display:grid;grid-template-columns:minmax(5ch,auto) minmax(36px,90px);gap:10px;align-items:center;justify-content:end;}
+.comparison-track {height:7px;display:block;background:#f0dce8;border-radius:20px;overflow:hidden;}
+.comparison-track>span {display:block;height:100%;background:#851f56;border-radius:20px;}
+@media(max-width:650px){.admin-timing-panel .task-tools-grid.task-tools-controls {grid-template-columns:1fr;}.comparison-value{grid-template-columns:1fr;}}
+
+/* Administrator-only comparison mode, visually distinct from individual algorithms. */
+select.compare-mode-select option, select:has(.compare-mode-option) option { color: #352631; background: #ffffff; font-weight: 400; }
+select.compare-mode-select option.compare-mode-option, select:has(.compare-mode-option) option.compare-mode-option { color: #155e75; background: #e4f3f8; font-weight: 700; }
+select.compare-mode-select { color: #155e75; background-color: #e4f3f8; border-color: #78a8b8; font-weight: 700; }
+
+/* 27. Общая компактная панель фильтров и сортировки для обеих ролей. */
+.task-tools:not(.empty-tasks) {gap:12px;}
+.task-tools .task-tools-header {padding-bottom:10px;}
+.task-tools .task-search {gap:5px;}
+.task-tools .task-search-field input {min-height:42px;padding-top:7px;padding-bottom:7px;}
+.task-tools .task-tools-disclosure {gap:7px;}
+.task-tools button.task-controls-toggle {min-height:38px;padding:6px 11px;}
+.task-tools .task-tools-grid.task-tools-controls {
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:0;
+  padding:10px 12px;border:1px solid #efcede;border-radius:12px;background:#fffafd;
+}
+.task-tools .task-tools-controls .task-tool {
+  display:grid;grid-template-columns:104px repeat(3,minmax(0,1fr));
+  align-items:end;align-content:start;gap:7px 10px;min-width:0;
+  border:0;border-radius:0;padding:0;background:transparent;
+}
+.task-tools .task-tools-controls .task-tool:first-child {
+  grid-template-columns:104px minmax(0,1fr);align-items:start;
+  padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid #efdfeb;
+}
+.task-tools .task-tools-controls .task-tool h2 {font-size:.9rem;align-self:start;padding-top:2px;line-height:1.35;}
+.task-tools .task-tools-controls .task-filter-grid {grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 9px;}
+.task-tools .task-tools-controls .task-tool label {font-size:.78rem;gap:3px;margin:0;min-width:0;}
+.task-tools .task-tools-controls .task-tool input,
+.task-tools .task-tools-controls .task-tool select {min-height:36px;padding:5px 7px;font-size:.82rem;width:100%;border-radius:8px;}
+.task-tools .task-tools-controls .task-filter-reset {grid-column:2;min-height:30px;padding:3px 8px;font-size:.78rem;}
+.task-tools .task-tools-controls .task-tool p[role="alert"] {grid-column:1/-1;font-size:.8rem;margin:0;}
+.task-tools .task-tools-controls .admin-sort-time {grid-column:2/-1;padding:5px 8px;border-radius:7px;font-size:.78rem;}
+.task-tools .admin-measurements {padding-top:6px;gap:6px;border-top:0;}
+.task-tools .admin-measurements .row {gap:6px;}
+.task-tools .execution-time,.admin-timing-panel .execution-time {padding:3px 7px;font-size:.78rem;}
+/* Сравнение: компактные строки, без второй крупной панели. */
+.admin-comparison.stack {padding:7px 10px;gap:4px;border-radius:9px;min-width:0;}
+.admin-comparison .heading>strong {font-size:.86rem;}
+.admin-comparison .heading .row {gap:5px;}
+.admin-comparison .heading small {font-size:.72rem;}
+.admin-comparison .admin-comparison-table {font-size:.79rem;line-height:1.25;}
+.admin-comparison .admin-comparison-table th,.admin-comparison .admin-comparison-table td {padding:4px 6px;}
+.admin-comparison .admin-comparison-table tbody tr:last-child td {border-bottom:0;}
+.admin-comparison .comparison-value {grid-template-columns:minmax(6ch,auto) minmax(28px,65px);gap:6px;}
+.admin-comparison .comparison-track {height:5px;}
+.admin-comparison .admin-comparison-table td [role="alert"] {overflow-wrap:anywhere;white-space:normal;}
+.admin-insight-controls {padding:9px 11px;gap:8px;}
+.admin-insight-controls label {font-size:.8rem;gap:3px;}
+.admin-insight-controls select,.admin-insight-controls input,.admin-insight-controls button {min-height:36px;padding:5px 9px;font-size:.85rem;}
+@media(max-width:1000px){
+  .task-tools .task-tools-controls .task-filter-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media(max-width:650px){
+  .task-tools .task-tools-controls .task-tool {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .task-tools .task-tools-controls .task-tool:first-child {grid-template-columns:minmax(0,1fr);}
+  .task-tools .task-tools-controls .task-tool h2,.task-tools .task-tools-controls .admin-sort-time {grid-column:1/-1;}
+  .task-tools .task-tools-controls .task-filter-reset {grid-column:1;}
+  .task-tools .task-tools-controls .task-filter-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:380px){
+  .task-tools .task-tools-controls .task-tool,.task-tools .task-tools-controls .task-filter-grid {grid-template-columns:minmax(0,1fr);}
+  .admin-comparison .comparison-value {grid-template-columns:1fr;}
+}
+
+/* 28. Readable compact controls; measurements share the disclosure. */
+#task-tools-controls:not([hidden]) {display:grid;gap:8px;}
+.task-tools .task-tools-controls .task-tool h2 {font-size:1rem;}
+.task-tools .task-tools-controls .task-tool label {font-size:.92rem;}
+.task-tools .task-tools-controls .task-tool input,
+.task-tools .task-tools-controls .task-tool select {font-size:.95rem;}
+.task-tools .task-tools-controls .task-filter-reset,
+.task-tools .task-tools-controls .task-tool p[role="alert"],
+.task-tools .task-tools-controls .admin-sort-time {font-size:.9rem;}
+.task-tools .execution-time,.admin-timing-panel .execution-time {font-size:.9rem;}
+.admin-comparison .heading>strong {font-size:1rem;}
+.admin-comparison .heading small {font-size:.85rem;}
+.admin-comparison .admin-comparison-table {font-size:.95rem;line-height:1.35;}
+.admin-comparison .admin-comparison-table th,.admin-comparison .admin-comparison-table td {padding:5px 6px;}
+.admin-insight-controls label {font-size:.92rem;}
+.admin-insight-controls select,.admin-insight-controls input,.admin-insight-controls button {font-size:.95rem;}
+
+/* Компактные карточки результатов рекомендаций и высшего приоритета. */
+.ranking-reading {display:grid;gap:8px;min-width:0;}
+.ranking-title-deadline {align-items:center;gap:4px 12px;}
+.ranking-name-toggle {display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;}
+.ranking-name-toggle .task-name {margin:0;min-width:0;overflow-wrap:anywhere;font-size:1.1rem;}
+button.ranking-description-toggle {display:inline-grid;place-items:center;flex:0 0 27px;width:27px;height:27px;min-height:27px;padding:0;border:1px solid transparent;border-radius:7px;background:transparent;color:#652143;}
+button.ranking-description-toggle svg {width:17px;height:17px;}
+button.ranking-description-toggle:hover,button.ranking-description-toggle[aria-expanded="true"] {background:#f7eaf1;border-color:#e4c8d8;}
+button.ranking-description-toggle:focus-visible {outline:2px solid #851f56;outline-offset:2px;}
+.ranking-excluded-heading {flex-wrap:nowrap;align-items:center;}
+.ranking-reading .task-description {margin-top:2px;}

@@ -1,0 +1,702 @@
+[
+  {
+    "name": "Набор100-001 Макет",
+    "description": "Контрольная задача 1.",
+    "priority": 0,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 11
+  },
+  {
+    "name": "Набор100-002 Отчёт",
+    "description": "Контрольная задача 2.",
+    "priority": 1,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 12
+  },
+  {
+    "name": "Набор100-003 Макет",
+    "description": "Контрольная задача 3.",
+    "priority": 2,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-004 Отчёт",
+    "description": "Контрольная задача 4.",
+    "priority": 3,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 14
+  },
+  {
+    "name": "Набор100-005 Макет",
+    "description": "Контрольная задача 5.",
+    "priority": 4,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 15
+  },
+  {
+    "name": "Набор100-006 Отчёт",
+    "description": "Контрольная задача 6.",
+    "priority": 5,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-007 Макет",
+    "description": "Контрольная задача 7.",
+    "priority": 6,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 17
+  },
+  {
+    "name": "Набор100-008 Отчёт",
+    "description": "Контрольная задача 8.",
+    "priority": 7,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 18
+  },
+  {
+    "name": "Набор100-009 Макет",
+    "description": "Контрольная задача 9.",
+    "priority": 8,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-010 Отчёт",
+    "description": "Контрольная задача 10.",
+    "priority": 9,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 20
+  },
+  {
+    "name": "Набор100-011 Макет",
+    "description": "Контрольная задача 11.",
+    "priority": 10,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 21
+  },
+  {
+    "name": "Набор100-012 Отчёт",
+    "description": "Контрольная задача 12.",
+    "priority": 0,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-013 Макет",
+    "description": "Контрольная задача 13.",
+    "priority": 1,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 23
+  },
+  {
+    "name": "Набор100-014 Отчёт",
+    "description": "Контрольная задача 14.",
+    "priority": 2,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 24
+  },
+  {
+    "name": "Набор100-015 Макет",
+    "description": "Контрольная задача 15.",
+    "priority": 3,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-016 Отчёт",
+    "description": "Контрольная задача 16.",
+    "priority": 4,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 26
+  },
+  {
+    "name": "Набор100-017 Макет",
+    "description": "Контрольная задача 17.",
+    "priority": 5,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 27
+  },
+  {
+    "name": "Набор100-018 Отчёт",
+    "description": "Контрольная задача 18.",
+    "priority": 6,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-019 Макет",
+    "description": "Контрольная задача 19.",
+    "priority": 7,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 29
+  },
+  {
+    "name": "Набор100-020 Отчёт",
+    "description": "Контрольная задача 20.",
+    "priority": 8,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 30
+  },
+  {
+    "name": "Набор100-021 Макет",
+    "description": "Контрольная задача 21.",
+    "priority": 9,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-022 Отчёт",
+    "description": "Контрольная задача 22.",
+    "priority": 10,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 32
+  },
+  {
+    "name": "Набор100-023 Макет",
+    "description": "Контрольная задача 23.",
+    "priority": 0,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 33
+  },
+  {
+    "name": "Набор100-024 Отчёт",
+    "description": "Контрольная задача 24.",
+    "priority": 1,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-025 Макет",
+    "description": "Контрольная задача 25.",
+    "priority": 2,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 35
+  },
+  {
+    "name": "Набор100-026 Отчёт",
+    "description": "Контрольная задача 26.",
+    "priority": 3,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 36
+  },
+  {
+    "name": "Набор100-027 Макет",
+    "description": "Контрольная задача 27.",
+    "priority": 4,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-028 Отчёт",
+    "description": "Контрольная задача 28.",
+    "priority": 5,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 38
+  },
+  {
+    "name": "Набор100-029 Макет",
+    "description": "Контрольная задача 29.",
+    "priority": 6,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 39
+  },
+  {
+    "name": "Набор100-030 Отчёт",
+    "description": "Контрольная задача 30.",
+    "priority": 7,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-031 Макет",
+    "description": "Контрольная задача 31.",
+    "priority": 8,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 41
+  },
+  {
+    "name": "Набор100-032 Отчёт",
+    "description": "Контрольная задача 32.",
+    "priority": 9,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 42
+  },
+  {
+    "name": "Набор100-033 Макет",
+    "description": "Контрольная задача 33.",
+    "priority": 10,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-034 Отчёт",
+    "description": "Контрольная задача 34.",
+    "priority": 0,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 44
+  },
+  {
+    "name": "Набор100-035 Макет",
+    "description": "Контрольная задача 35.",
+    "priority": 1,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 45
+  },
+  {
+    "name": "Набор100-036 Отчёт",
+    "description": "Контрольная задача 36.",
+    "priority": 2,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-037 Макет",
+    "description": "Контрольная задача 37.",
+    "priority": 3,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 47
+  },
+  {
+    "name": "Набор100-038 Отчёт",
+    "description": "Контрольная задача 38.",
+    "priority": 4,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 48
+  },
+  {
+    "name": "Набор100-039 Макет",
+    "description": "Контрольная задача 39.",
+    "priority": 5,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-040 Отчёт",
+    "description": "Контрольная задача 40.",
+    "priority": 6,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 50
+  },
+  {
+    "name": "Набор100-041 Макет",
+    "description": "Контрольная задача 41.",
+    "priority": 7,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 51
+  },
+  {
+    "name": "Набор100-042 Отчёт",
+    "description": "Контрольная задача 42.",
+    "priority": 8,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-043 Макет",
+    "description": "Контрольная задача 43.",
+    "priority": 9,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 53
+  },
+  {
+    "name": "Набор100-044 Отчёт",
+    "description": "Контрольная задача 44.",
+    "priority": 10,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 54
+  },
+  {
+    "name": "Набор100-045 Макет",
+    "description": "Контрольная задача 45.",
+    "priority": 0,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-046 Отчёт",
+    "description": "Контрольная задача 46.",
+    "priority": 1,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 56
+  },
+  {
+    "name": "Набор100-047 Макет",
+    "description": "Контрольная задача 47.",
+    "priority": 2,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 57
+  },
+  {
+    "name": "Набор100-048 Отчёт",
+    "description": "Контрольная задача 48.",
+    "priority": 3,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-049 Макет",
+    "description": "Контрольная задача 49.",
+    "priority": 4,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 59
+  },
+  {
+    "name": "Набор100-050 Отчёт",
+    "description": "Контрольная задача 50.",
+    "priority": 5,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 60
+  },
+  {
+    "name": "Набор100-051 Макет",
+    "description": "Контрольная задача 51.",
+    "priority": 6,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-052 Отчёт",
+    "description": "Контрольная задача 52.",
+    "priority": 7,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 62
+  },
+  {
+    "name": "Набор100-053 Макет",
+    "description": "Контрольная задача 53.",
+    "priority": 8,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 63
+  },
+  {
+    "name": "Набор100-054 Отчёт",
+    "description": "Контрольная задача 54.",
+    "priority": 9,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-055 Макет",
+    "description": "Контрольная задача 55.",
+    "priority": 10,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 65
+  },
+  {
+    "name": "Набор100-056 Отчёт",
+    "description": "Контрольная задача 56.",
+    "priority": 0,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 66
+  },
+  {
+    "name": "Набор100-057 Макет",
+    "description": "Контрольная задача 57.",
+    "priority": 1,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-058 Отчёт",
+    "description": "Контрольная задача 58.",
+    "priority": 2,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 68
+  },
+  {
+    "name": "Набор100-059 Макет",
+    "description": "Контрольная задача 59.",
+    "priority": 3,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 69
+  },
+  {
+    "name": "Набор100-060 Отчёт",
+    "description": "Контрольная задача 60.",
+    "priority": 4,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-061 Макет",
+    "description": "Контрольная задача 61.",
+    "priority": 5,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 71
+  },
+  {
+    "name": "Набор100-062 Отчёт",
+    "description": "Контрольная задача 62.",
+    "priority": 6,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 72
+  },
+  {
+    "name": "Набор100-063 Макет",
+    "description": "Контрольная задача 63.",
+    "priority": 7,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-064 Отчёт",
+    "description": "Контрольная задача 64.",
+    "priority": 8,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 74
+  },
+  {
+    "name": "Набор100-065 Макет",
+    "description": "Контрольная задача 65.",
+    "priority": 9,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 75
+  },
+  {
+    "name": "Набор100-066 Отчёт",
+    "description": "Контрольная задача 66.",
+    "priority": 10,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-067 Макет",
+    "description": "Контрольная задача 67.",
+    "priority": 0,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 77
+  },
+  {
+    "name": "Набор100-068 Отчёт",
+    "description": "Контрольная задача 68.",
+    "priority": 1,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 78
+  },
+  {
+    "name": "Набор100-069 Макет",
+    "description": "Контрольная задача 69.",
+    "priority": 2,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-070 Отчёт",
+    "description": "Контрольная задача 70.",
+    "priority": 3,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 80
+  },
+  {
+    "name": "Набор100-071 Макет",
+    "description": "Контрольная задача 71.",
+    "priority": 4,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 81
+  },
+  {
+    "name": "Набор100-072 Отчёт",
+    "description": "Контрольная задача 72.",
+    "priority": 5,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-073 Макет",
+    "description": "Контрольная задача 73.",
+    "priority": 6,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 83
+  },
+  {
+    "name": "Набор100-074 Отчёт",
+    "description": "Контрольная задача 74.",
+    "priority": 7,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 84
+  },
+  {
+    "name": "Набор100-075 Макет",
+    "description": "Контрольная задача 75.",
+    "priority": 8,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-076 Отчёт",
+    "description": "Контрольная задача 76.",
+    "priority": 9,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 86
+  },
+  {
+    "name": "Набор100-077 Макет",
+    "description": "Контрольная задача 77.",
+    "priority": 10,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 87
+  },
+  {
+    "name": "Набор100-078 Отчёт",
+    "description": "Контрольная задача 78.",
+    "priority": 0,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-079 Макет",
+    "description": "Контрольная задача 79.",
+    "priority": 1,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 89
+  },
+  {
+    "name": "Набор100-080 Отчёт",
+    "description": "Контрольная задача 80.",
+    "priority": 2,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 90
+  },
+  {
+    "name": "Набор100-081 Макет",
+    "description": "Контрольная задача 81.",
+    "priority": 3,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-082 Отчёт",
+    "description": "Контрольная задача 82.",
+    "priority": 4,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 92
+  },
+  {
+    "name": "Набор100-083 Макет",
+    "description": "Контрольная задача 83.",
+    "priority": 5,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 93
+  },
+  {
+    "name": "Набор100-084 Отчёт",
+    "description": "Контрольная задача 84.",
+    "priority": 6,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-085 Макет",
+    "description": "Контрольная задача 85.",
+    "priority": 7,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 95
+  },
+  {
+    "name": "Набор100-086 Отчёт",
+    "description": "Контрольная задача 86.",
+    "priority": 8,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 96
+  },
+  {
+    "name": "Набор100-087 Макет",
+    "description": "Контрольная задача 87.",
+    "priority": 9,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-088 Отчёт",
+    "description": "Контрольная задача 88.",
+    "priority": 10,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 98
+  },
+  {
+    "name": "Набор100-089 Макет",
+    "description": "Контрольная задача 89.",
+    "priority": 0,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 99
+  },
+  {
+    "name": "Набор100-090 Отчёт",
+    "description": "Контрольная задача 90.",
+    "priority": 1,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-091 Макет",
+    "description": "Контрольная задача 91.",
+    "priority": 2,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 101
+  },
+  {
+    "name": "Набор100-092 Отчёт",
+    "description": "Контрольная задача 92.",
+    "priority": 3,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 102
+  },
+  {
+    "name": "Набор100-093 Макет",
+    "description": "Контрольная задача 93.",
+    "priority": 4,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-094 Отчёт",
+    "description": "Контрольная задача 94.",
+    "priority": 5,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 104
+  },
+  {
+    "name": "Набор100-095 Макет",
+    "description": "Контрольная задача 95.",
+    "priority": 6,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 105
+  },
+  {
+    "name": "Набор100-096 Отчёт",
+    "description": "Контрольная задача 96.",
+    "priority": 7,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-097 Макет",
+    "description": "Контрольная задача 97.",
+    "priority": 8,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 107
+  },
+  {
+    "name": "Набор100-098 Отчёт",
+    "description": "Контрольная задача 98.",
+    "priority": 9,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 108
+  },
+  {
+    "name": "Набор100-099 Макет",
+    "description": "Контрольная задача 99.",
+    "priority": 10,
+    "deadline": null,
+    "estimatedDurationMinutes": null
+  },
+  {
+    "name": "Набор100-100 Отчёт",
+    "description": "Контрольная задача 100.",
+    "priority": 0,
+    "deadline": "2026-12-20T18:00:00+03:00",
+    "estimatedDurationMinutes": 110
+  }
+]

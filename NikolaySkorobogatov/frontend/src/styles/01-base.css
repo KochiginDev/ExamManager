@@ -1,0 +1,48 @@
+/* Палитра и общие размеры интерфейса. */
+:root {
+  color: #302333;
+  background: #fbf3f7;
+  font-size: 17px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', sans-serif; line-height: 1.5; }
+button, select, input, textarea { font: inherit; }
+button, input, select, textarea {
+  border: 1px solid #a87b93;
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-height: 44px;
+}
+input, select, textarea { background: #fff; color: inherit; max-width: 100%; }
+button { background: #851f56; color: #fff; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #691542; }
+button:disabled { opacity: .65; cursor: wait; }
+button.secondary { color: #652143; background: #fff8fc; }
+button.secondary:hover:not(:disabled) { background: #f5ddeb; }
+:focus-visible { outline: 3px solid #9e2868; outline-offset: 3px; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1 { font-size: clamp(28px, 4vw, 40px); }
+h2 { font-size: 23px; overflow-wrap: anywhere; }
+h3 { font-size: 19px; }
+.workspace { width: min(1100px, calc(100% - 32px)); margin: auto; padding: 24px 0 48px; }
+.stack { display: grid; gap: 14px; }
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.heading { justify-content: space-between; }
+.heading strong { color: #92225d; font-size: 24px; }
+.panel { border: 1px solid #f0bfd7; padding: clamp(16px, 4vw, 28px); background: #fff; border-radius: 18px; box-shadow: 0 6px 22px #8f275e12; }
+.auth { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.auth .panel { width: min(100%, 440px); }
+label { display: grid; gap: 6px; font-weight: 600; }
+.box { padding: 16px; border: 1px solid #efbfd7; border-radius: 12px; background: #fff7fb; }
+.note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.task-role {
+  padding: 3px 10px;
+  border: 1px solid #d5b5c7;
+  border-radius: 999px;
+  background: #f7eaf1;
+  color: #5d2848;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.tag { display: inline-flex; align-items: center; gap: 8px; border-radius: 14px; padding: 5px 11px; background: #f8deed; }
+.tag button { padding: 0 10px; }

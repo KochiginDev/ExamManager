@@ -1,0 +1,18 @@
+/* Компактный импорт: только примеры и одна подсказка. */
+.import-dialog-heading {position:relative;display:flex;align-items:center;justify-content:center;padding:0 28px;min-height:28px;}
+.import-dialog-heading h2 {margin:0;}
+.import-dialog-heading > .help-tip {position:absolute;right:0;top:0;}
+.import-examples {display:grid;gap:8px;min-width:0;text-align:left;}
+.import-examples .import-example-tabs {justify-content:flex-start;}
+.import-examples .import-example {text-align:left;}
+
+/* Compact full-width participant picker. */
+.admin-user-toolbar {display:flex;align-items:center;gap:8px;min-width:0;}
+.admin-user-toolbar input[type="search"] {flex:1;min-width:0;width:100%;}
+button.select-all-users.secondary {display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:38px;padding:7px 12px;}
+button.select-all-users.secondary.selected {background:#f5e1ee;border-color:#ad7395;color:#652143;}
+.select-all-cross {font-size:1.2em;line-height:1;}
+.admin-user-multi > summary .task-total {margin-left:0;color:#652143;font-weight:600;}
+.admin-user-empty {padding:8px;color:#72596a;}
+.admin-tag-search input {width:100%;}
+@media(max-width:520px){.admin-user-toolbar {flex-wrap:wrap;}.admin-user-toolbar input[type="search"]{flex:1 1 100%;}}

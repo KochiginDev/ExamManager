@@ -1,0 +1,284 @@
+/* Цветные плашки статусов на карточках задач. */
+.task-status {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.status-label { font-weight: 600; color: #4b3949; }
+.status-feedback { font-size: 0.94rem; overflow-wrap: anywhere; }
+.status-feedback[role='status'] { color: #205338; }
+
+select.task-status {
+  padding-right: 22px;
+  cursor: pointer;
+}
+
+select.task-status option {
+  color: #48243d;
+  background: #fff;
+}
+
+.task-status-planned {
+  background: #eeeaf1;
+  color: #382d42;
+  border-color: #96869f;
+}
+
+.task-status-started {
+  background: #e0ecff;
+  color: #133c72;
+  border-color: #718fb8;
+}
+
+.task-status-completed {
+  background: #dbf1e4;
+  color: #174b31;
+  border-color: #66937b;
+}
+
+/* Небольшое окно выбора зависимости поверх списка. */
+.link-dialog {
+  width: min(460px, calc(100% - 32px));
+  color: inherit;
+}
+
+.link-dialog::backdrop {
+  background: #48243d60;
+}
+
+/* Форма поверх списка. На узком экране поля располагаются друг под другом. */
+.task-form-dialog {
+  width: min(490px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  color: inherit;
+}
+
+.task-form-dialog::backdrop {
+  background: #48243d60;
+}
+
+.task-form-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 12px;
+}
+
+/* Поля карточки, которые открывают компактное окно редактирования. */
+button.quick-field {
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.pineapple-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.auth .pineapple-brand { font-size: clamp(20px, 4vw, 32px); line-height: 1.15; }
+.pineapple-brand span { min-width: 0; overflow-wrap: anywhere; }
+.heading .workspace-brand { font-size: clamp(19px, 3vw, 24px); gap: 9px; }
+
+.pineapple-logo {
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* Поиск, фильтрация и сортировка в одной панели над списком задач. */
+.task-tools { display: grid; gap: 18px; }
+.task-tools-header { padding-bottom: 16px; border-bottom: 1px solid #efcede; }
+.task-tools-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.task-tool {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 10px;
+  border: 1px solid #efcede;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fff8fc;
+}
+.task-tool h2 { font-size: 18px; }
+.task-tool label { min-width: 0; font-size: 0.88rem; }
+.task-tool input, .task-tool select { width: 100%; min-width: 0; font-size: 0.94rem; }
+.task-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.task-filter-reset { justify-self: start; }
+.import-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid #a87b93;
+  border-radius: 10px;
+  color: #652143;
+  background: #fff8fc;
+}
+.import-action:hover { background: #f5ddeb; }
+.import-action:focus-within { outline: 3px solid #9e2868; outline-offset: 3px; }
+.import-action input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.execution-time {
+  justify-self: start;
+  padding: 5px 10px;
+  border: 1px solid #e4cada;
+  border-radius: 8px;
+  background: #fff8fc;
+  color: #5d2848;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.execution-time strong { white-space: nowrap; }
+.insight-controls, .insight-controls form { align-items: flex-end; }
+.insight-controls input { width: min(100%, 12rem); }
+.insight-empty {
+  padding: 16px;
+  border: 1px dashed #d5b5c7;
+  border-radius: 12px;
+}
+.ranking-list, .record-list, .priority-distribution ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.ranking-list > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 14px;
+  border: 1px solid #efcede;
+  border-radius: 12px;
+}
+.ranking-position {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: #f7eaf1;
+  color: #5d2848;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ranking-task, .ranking-dependencies, .priority-distribution { display: grid; gap: 8px; }
+.ranking-task h2, .priority-distribution h2 { font-size: 1.1rem; }
+.ranking-dependencies {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid #efcede;
+}
+.ranking-dependencies h3 { font-size: 0.88rem; color: #5d2848; }
+.record-list > li {
+  padding: 8px 10px;
+  border: 1px solid #efcede;
+  border-radius: 8px;
+  background: #fff;
+}
+.ranking-dependencies .record-list > li { background: #fff8fc; }
+.record-name { flex: 1 1 12ch; min-width: 0; overflow-wrap: anywhere; }
+.statistics-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.statistics-summary > div {
+  padding: 12px 14px;
+  border: 1px solid #e4cada;
+  border-radius: 12px;
+}
+.statistics-summary dt { font-weight: 600; }
+.statistics-summary dd { margin: 2px 0 0; font-size: 1.55rem; font-weight: 700; }
+.priority-distribution { margin-top: 6px; }
+.priority-distribution li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) max-content;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #efcede;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.distribution-track {
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #f7eaf1;
+}
+.distribution-track span { display: block; height: 100%; background: #851f56; }
+
+@media (max-width: 850px) {
+  .task-tools-grid { grid-template-columns: 1fr; }
+}
+
+[role='alert'] { padding: 12px; border: 1px solid #e6a1b9; border-radius: 10px; background: #ffe4ed; color: #811947; }
+@media (max-width: 540px) {
+  .workspace { width: calc(100% - 24px); }
+  .row select { max-width: 100%; }
+}
+
+.task-details-dialog {
+  width: min(620px, calc(100% - 32px));
+  max-height: 85dvh;
+  overflow: auto;
+  color: inherit;
+}
+.task-details-dialog::backdrop { background: #48243d60; }
+.task-details-header { justify-content: space-between; }
+.task-details-header h2 { flex: 1 1 12ch; min-width: 0; }
+.task-details-nav { padding-bottom: 12px; border-bottom: 1px solid #efcede; }
+.task-dependency-preview {
+  padding: 8px 12px;
+  border-left: 3px solid #d5b5c7;
+  border-radius: 6px;
+  background: #fff8fc;
+  font-size: .9rem;
+}
+.task-dependency-preview button.secondary {
+  min-height: 36px;
+  padding: 4px 10px;
+}
+
+.empty-tasks { min-height: 390px; display:grid; justify-items:center; align-content:center; gap:18px; text-align:center; }
+.empty-tasks p { max-width: 410px; color:#72596a; }
+.empty-icon { width:88px; height:88px; padding:7px; color:#92225d; background:#f8e4ef; border-radius:24px; }
+.empty-actions { justify-content:center; }
+
+.task-card-meta { color:#594451; font-size:.92rem; }
+button.danger-action { background:#a62839; border-color:#a62839; color:white; }
+button.danger-action:hover:not(:disabled) { background:#862032; }
+button.link-action { color:#235477; border-color:#8baaba; background:#f2f8fb; }
+
+.task-form-dialog { width:min(620px, calc(100% - 32px)); }
+.task-form-dialog textarea { resize:vertical; }
+.task-form-dialog input,.task-form-dialog select { width:100%; min-width:0; }
+
+.form-options { min-width:0; border:1px solid #e6bed5; border-radius:12px; padding:14px; }
+.form-options legend { font-weight:600; padding:0 6px; }
+.choice-list { display:grid; gap:7px; max-height:190px; overflow:auto; }
+.check-option { display:flex; align-items:center; gap:9px; font-weight:400; overflow-wrap:anywhere; }
+.check-option input[type=checkbox] { width:18px; height:18px; min-height:0; flex:none; accent-color:#851f56; }
+
+.chain-dialog { width:min(660px, calc(100% - 32px)); max-height:calc(100% - 32px); overflow:auto; }
+
+ .blocked-trigger { display:inline-grid; place-items:center; cursor:pointer;  border:1px solid #8a5a08; background:#fff0c7; color:#754700; min-width:32px; min-height:32px; padding:2px; border-radius:50%; font-weight:800; }
+.blocked-trigger:hover { background:#ffdf89; }

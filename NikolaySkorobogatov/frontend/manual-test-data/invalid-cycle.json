@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Цикл A",
+    "description": null,
+    "priority": 5,
+    "deadline": null,
+    "estimatedDurationMinutes": null,
+    "taskKey": "a",
+    "dependencyKeys": [
+      "b"
+    ]
+  },
+  {
+    "name": "Цикл B",
+    "description": null,
+    "priority": 6,
+    "deadline": null,
+    "estimatedDurationMinutes": null,
+    "taskKey": "b",
+    "dependencyKeys": [
+      "a"
+    ]
+  }
+]

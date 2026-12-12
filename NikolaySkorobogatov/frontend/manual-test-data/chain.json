@@ -1,0 +1,33 @@
+[
+  {
+    "name": "Цепочка А",
+    "description": "Первый шаг",
+    "priority": 3,
+    "deadline": null,
+    "estimatedDurationMinutes": 30,
+    "taskKey": "a",
+    "dependencyKeys": []
+  },
+  {
+    "name": "Цепочка Б",
+    "description": "Второй шаг",
+    "priority": 9,
+    "deadline": null,
+    "estimatedDurationMinutes": 20,
+    "taskKey": "b",
+    "dependencyKeys": [
+      "a"
+    ]
+  },
+  {
+    "name": "Цепочка В",
+    "description": "Третий шаг",
+    "priority": 10,
+    "deadline": null,
+    "estimatedDurationMinutes": 15,
+    "taskKey": "c",
+    "dependencyKeys": [
+      "b"
+    ]
+  }
+]
