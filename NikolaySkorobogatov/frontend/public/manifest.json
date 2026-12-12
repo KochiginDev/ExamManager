@@ -1,6 +1,6 @@
 {
-  "short_name": "PineappleManager",
-  "name": "PineappleManager — менеджер задач",
+  "short_name": "ExamMangger",
+  "name": "ExamMangger — планировщик подготовки к экзаменам",
   "icons": [
     {
       "src": "pineapple-logo.webp",

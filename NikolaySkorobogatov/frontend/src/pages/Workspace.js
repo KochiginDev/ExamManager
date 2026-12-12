@@ -421,7 +421,7 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
   const filterAssignableTags = visibleTags.filter(tag => assignableIds.has(tag.id));
   const filterSharedTags = visibleTags.filter(tag => !assignableIds.has(tag.id));
   return <main className="workspace stack">
-    <header className="row heading"><strong className="pineapple-brand workspace-brand"><BrandLogo size={32}/><span>PineappleManager</span></strong><span>{user.username}{adminArea?' · Администратор':''}</span><button className="secondary" onClick={onLogout}>Выйти</button></header>
+    <header className="row heading"><strong className="pineapple-brand workspace-brand"><BrandLogo size={32}/><span>ExamMangger</span></strong><span>{user.username}{adminArea?' · Администратор':''}</span><button className="secondary" onClick={onLogout}>Выйти</button></header>
     {adminArea ? <AdminNavigation tab="adminTasks" onTabChange={onTabChange}/> : <nav aria-label="Разделы" className="row">{Object.entries({ today: 'Сегодня', calendar: 'Календарь', exams: 'Экзамены', tasks: 'Задачи', plan: 'Рекомендуемый порядок', top: 'Высший приоритет', stats: 'Статистика', tags: 'Теги' }).map(([key, title]) =>
       <button key={key} aria-pressed={tab === key} className={tab === key ? '' : 'secondary'} onClick={() => onTabChange(key)}>{title}</button>)}{user.role==='ADMIN' && <button className="secondary" onClick={()=>onTabChange('admin')}>Администрирование</button>}</nav>}
     {adminArea&&directoryError&&<div className="row"><p role="alert">{directoryError}</p><button type="button" className="secondary" onClick={()=>setDirectoryRevision(n=>n+1)}>Загрузить пользователей</button></div>}

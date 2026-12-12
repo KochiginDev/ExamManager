@@ -47,7 +47,7 @@ export function Auth({ onLogin, register, onSwitch }) {
   const passwordRules = register ? { required: true, minLength: 8, maxLength: 32 } : {};
 
   return <main className="auth"><form className="panel stack" onSubmit={submit} noValidate={!register}>
-    <h1 className="pineapple-brand"><BrandLogo /><span>PineappleManager</span></h1>
+    <h1 className="pineapple-brand"><BrandLogo /><span>ExamMangger</span></h1>
     <h2>{register ? 'Регистрация' : 'Вход'}</h2>
     <label>Логин<input name="username" autoComplete="username" {...usernameRules} /></label>
     <label>{register ? 'Пароль' : 'Пароль или код доступа'}<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} {...passwordRules} aria-describedby={register ? 'registration-password-hint' : undefined} />
