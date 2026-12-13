@@ -13,7 +13,7 @@ import { Preparation } from './Preparation';
 import { TagManager } from './TagManager';
 import { checkDependencyPermissions, planDependencyChanges, relativeEdges, relativeRemovals, writeDependencyChanges } from '../utils/dependencies';
 import { taskListPath } from '../utils/routes';
-import { algorithms, deadlineBoundary, milliseconds, roleLabels, serverSortFields, sortClientTasks, statuses } from '../utils/taskFields';
+import { algorithms, deadlineBoundary, isTaskCompleted, milliseconds, roleLabels, serverSortFields, sortClientTasks, statuses } from '../utils/taskFields';
 
 /** Управляет рабочим пространством, списками, запросами и сохранением задач. */
 export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTaskRoute, adminArea=false, initialAdminUserId='' }) {
@@ -101,7 +101,6 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
     setListLoadError('');
     setTimings(null);
     const params = new URLSearchParams();
-    if (status) params.set('status', status);
     if (tagFilter) params.set('tagIds', tagFilter);
     if (priority !== '') params.set('priority', priority);
     if (!invalidDateRange) {
@@ -137,7 +136,8 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
       setAllTasks(all.tasks);
       setTaskRoles(Object.fromEntries(all.tasks.map(task => [task.id,task.currentUserRole])));
       setListReady(true);
-      const visible = matchedIds ? list.tasks.filter(task => matchedIds.has(task.id)) : list.tasks;
+      const visible = list.tasks.filter(task => (!matchedIds || matchedIds.has(task.id))
+        && (!status || String(isTaskCompleted(task.status)) === status));
       setTasks(sortClientTasks(visible, sort, direction));
       setTimings({ listLabel, list: list.executionTimeMs, search: (adminSearch || matches)?.requestTimeMs, request: list.requestTimeMs, params: params.toString() });
     } catch (err) {
@@ -220,7 +220,7 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
 
   // Проверяет права и отправляет полное обновление статуса.
   async function changeTaskStatus(task, nextStatus) {
-    if (statusRequest.current || busy || checkingPermission !== null || task.status === nextStatus || !Object.hasOwn(statuses, nextStatus)) return;
+    if (statusRequest.current || busy || checkingPermission !== null || isTaskCompleted(task.status) === nextStatus) return;
     statusRequest.current = true;
     setStatusChanging(task.id);
     setStatusFeedback(null);
@@ -230,9 +230,9 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
       setTaskRoles(current => ({...current, [task.id]: role}));
       if (user.role !== 'ADMIN' && !['owner', 'editor'].includes(role)) throw new Error('Изменять статус может только владелец или редактор задачи.');
       // Сервер проверяет, можно ли завершить задачу с её текущими зависимостями.
-      await updateTask(task.id, {status: nextStatus},tasksBase);
-      const update = item => ({...item, status: item.id === task.id ? nextStatus : item.status,
-        dependencies: (item.dependencies || []).map(dep => dep.id === task.id ? {...dep,status:nextStatus} : dep)});
+      const savedStatus = await updateTask(task.id, {status: nextStatus},tasksBase);
+      const update = item => ({...item, status: item.id === task.id ? savedStatus : item.status,
+        dependencies: (item.dependencies || []).map(dep => dep.id === task.id ? {...dep,status:savedStatus} : dep)});
       setTasks(rows => rows.map(update)); setAllTasks(rows => rows.map(update));
       setDetails(current => current ? update(current) : current);
       setStatusFeedback({id:task.id, message:'Статус сохранён.', success:true});
@@ -346,7 +346,7 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
     const { status: nextStatus, ...baseValues } = values;
     let saved = editor.task;
     const creating = !saved;
-    const reopenFirst = Boolean(saved?.status==='completed' && nextStatus && nextStatus!=='completed');
+    const reopenFirst = isTaskCompleted(saved?.status) && nextStatus === false;
     // Временный ID 0 используется только для проверки графа до создания задачи.
     const anchor = saved?.id ?? 0;
     const desiredEdges = relativeEdges(anchor, dependencies, successors);
@@ -401,8 +401,8 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
     }
     for (const member of newMembers) await attempt('Добавление участника ' + (member.username || member.userId), () => api(base + '/members', 'POST', { userId: member.userId, role: member.role }));
     if (reopenFirst) setStatusFeedback({id:saved.id,message:'Статус сохранён.',success:true});
-    else if (nextStatus && nextStatus !== saved.status) {
-      if (nextStatus === 'completed' && !links.ok) problems.push('Статус не изменён: сначала проверьте несохранённые связи.');
+    else if (nextStatus === true && !isTaskCompleted(saved.status)) {
+      if (nextStatus && !links.ok) problems.push('Статус не изменён: сначала проверьте несохранённые связи.');
       else {
         const result = await attempt('Изменение статуса', () => updateTask(saved.id, { status: nextStatus },tasksBase));
         if (result.ok) setStatusFeedback({ id: saved.id, message: 'Статус сохранён.', success: true });
@@ -421,8 +421,8 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
   const filterAssignableTags = visibleTags.filter(tag => assignableIds.has(tag.id));
   const filterSharedTags = visibleTags.filter(tag => !assignableIds.has(tag.id));
   return <main className="workspace stack">
-    <header className="row heading"><strong className="pineapple-brand workspace-brand"><BrandLogo size={32}/><span>ExamMangger</span></strong><span>{user.username}{adminArea?' · Администратор':''}</span><button className="secondary" onClick={onLogout}>Выйти</button></header>
-    {adminArea ? <AdminNavigation tab="adminTasks" onTabChange={onTabChange}/> : <nav aria-label="Разделы" className="row">{Object.entries({ today: 'Сегодня', calendar: 'Календарь', exams: 'Экзамены', tasks: 'Задачи', plan: 'Рекомендуемый порядок', top: 'Высший приоритет', stats: 'Статистика', tags: 'Теги' }).map(([key, title]) =>
+    <header className="row workspace-header"><strong className="app-brand"><BrandLogo size={32}/><span>ExamManager</span></strong><span className="workspace-account">{user.username}{adminArea?' · Администратор':''}</span><button className="secondary" onClick={onLogout}>Выйти</button></header>
+    {adminArea ? <AdminNavigation tab="adminTasks" onTabChange={onTabChange}/> : <nav aria-label="Разделы" className="row workspace-nav">{Object.entries({ today: 'Сегодня', calendar: 'Календарь', exams: 'Экзамены', tasks: 'Задачи', plan: 'Рекомендуемый порядок', top: 'Высший приоритет', stats: 'Статистика', tags: 'Теги' }).map(([key, title]) =>
       <button key={key} aria-pressed={tab === key} className={tab === key ? '' : 'secondary'} onClick={() => onTabChange(key)}>{title}</button>)}{user.role==='ADMIN' && <button className="secondary" onClick={()=>onTabChange('admin')}>Администрирование</button>}</nav>}
     {adminArea&&directoryError&&<div className="row"><p role="alert">{directoryError}</p><button type="button" className="secondary" onClick={()=>setDirectoryRevision(n=>n+1)}>Загрузить пользователей</button></div>}
     {error && !details && <p role="alert">{error}</p>}
@@ -448,7 +448,7 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
     {statusFeedback && (tab !== 'tasks' || routeTaskId || !tasks.some(task => task.id === statusFeedback.id)) && <p className="status-feedback" role={statusFeedback.error ? 'alert' : 'status'}>{statusFeedback.message}</p>}
     {importNotice && <div className="row import-notice" role="status"><span>{importNotice}</span><button type="button" className="secondary" onClick={() => setImportNotice('')}>Закрыть</button></div>}
     {routeTaskId ? (details ? <TaskDetails task={details} onClose={closeDetails} onStatusChange={changeTaskStatus} statusBusy={statusChanging !== null || busy} readOnly={user.role !== 'ADMIN' && !['owner','editor'].includes(details.members.find(member => member.userId === user.id)?.role)}/> : <section className="panel stack"><p role={detailError ? 'alert' : 'status'}>{detailError || 'Загружаю задачу…'}</p>{detailError && <button className="secondary" onClick={() => setDataRevision(n => n + 1)}>Повторить загрузку</button>}<button className="secondary" onClick={closeDetails}>Назад</button></section>) : ['today', 'calendar', 'exams'].includes(tab) ? <Preparation tab={tab}
-      tasks={allTasks} tasksReady={listReady} tasksError={listLoadError} dataRevision={dataRevision}
+      tasks={allTasks} tasksReady={listReady && !listLoading} tasksError={listLoadError} dataRevision={dataRevision} userId={user.id}
       weekOffset={weekOffset} onWeekChange={setWeekOffset}
       onOpenTask={onTaskRoute} onTabChange={onTabChange} onReloadTasks={() => latestLoad.current().catch(() => {})}/>
       : tab === 'tags' ? <TagManager user={user} onChanged={() => refreshAfterMutation('Теги сохранены.', true, false)} /> : tab !== 'tasks' ? <Insights key={tab} tab={tab} adminUserId={adminUserId} allTasks={allTasks} listReady={listReady && !listLoading && !listLoadError} listError={listLoadError} dataRevision={dataRevision} onReloadList={() => latestLoad.current().catch(() => {})}/> : <>

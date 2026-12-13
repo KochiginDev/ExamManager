@@ -50,7 +50,11 @@ export function sortClientTasks(tasks, field, direction) {
 
 // Компоненты интерфейса.
 /** Отображаемые названия статусов задач. */
-export const statuses = { planned: 'Запланирована', started: 'В работе', completed: 'Выполнена' };
+export const statuses = { false: 'Не выполнена', true: 'Выполнена' };
+
+export function isTaskCompleted(status) {
+  return status === true || status === 'completed';
+}
 
 /** Подписи алгоритмов для интерфейса администратора. */
 export const algorithms = { BST: 'Дерево поиска (BST)', QUICK: 'Быстрая сортировка', MERGE: 'Слиянием', INSERTION: 'Вставками' };

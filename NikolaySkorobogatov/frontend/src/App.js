@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api/client';
+import { StudyDemo } from './components/StudySchedule';
 import { Auth } from './pages/Auth';
 import { Workspace } from './pages/Workspace';
 import { AdminConsole } from './pages/admin/AdminConsole';
@@ -63,8 +64,9 @@ export default function App() {
       else setError(err.message);
     }
   }
+  if (page === '/demo') return <StudyDemo onBack={() => navigate(user ? '/today' : '/login')} />;
   if (!ready) return <p className="workspace">Проверяю вход…</p>;
-  return <>{error && <div className="workspace"><p role="alert">{error}</p></div>}
+  return <>{user && error && <div className="workspace"><p role="alert">{error}</p></div>}
     {user
       ? adminPage==='adminTasks' ? <Workspace key={'admin-tasks-'+page} user={user} onLogout={logout} tab="tasks" adminArea initialAdminUserId={page.match(/^\/admin\/tasks\/([1-9]\d*)$/)?.[1]||''} onTabChange={changeTab} onTaskRoute={()=>{}}/> : adminPage ? <AdminConsole key={adminPage} user={user} tab={adminPage} onTabChange={changeTab} onLogout={logout}/> : <Workspace key={user.id} user={user} onLogout={logout}
           tab={Object.keys(workspacePaths).find(key => workspacePaths[key] === page) || 'tasks'}
@@ -72,6 +74,8 @@ export default function App() {
           onTaskRoute={openTask}
           onTabChange={changeTab} />
       : <Auth register={page === '/register'}
+          sessionError={error}
+          onDemo={() => navigate('/demo')}
           onSwitch={(register, replace) => navigate(register ? '/register' : '/login', replace)}
           onLogin={account => { setError(''); setUser(account); }} />}
   </>;

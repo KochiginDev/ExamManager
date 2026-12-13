@@ -25,6 +25,7 @@ export function adminPageKey(path) {
 
 /** Нормализует адрес и ограничивает маршруты с учётом сессии и роли. */
 export function resolvePage(path, user) {
+  if (path === '/demo') return path;
   if (user) {
     if (path.startsWith('/app/')) path = path.slice(4);
     if (['/', '/login', '/register'].includes(path)) return workspacePaths.today;

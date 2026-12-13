@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { DurationLabel, TaskStatus, TaskStatusPicker } from './TaskStatus';
 import { directLinks } from '../utils/dependencies';
-import { roleLabels } from '../utils/taskFields';
+import { isTaskCompleted, roleLabels } from '../utils/taskFields';
 
 /** Показывает подробности задачи и доступные действия. */
 export function TaskDetails({ task, onClose, onStatusChange, statusBusy, readOnly }) {
@@ -89,7 +89,7 @@ export function TaskLinkDisclosure({ task, allTasks = [], children }) {
   const [open, setOpen] = useState(false);
   const {before, after} = directLinks(task, allTasks);
   const hasLinks = before.length > 0 || after.length > 0;
-  const blocked = task.status !== 'completed' && before.some(dep => dep.status !== 'completed');
+  const blocked = !isTaskCompleted(task.status) && before.some(dep => !isTaskCompleted(dep.status));
   return <div className="task-links-disclosure stack">
     <div className="task-link-heading">
       <div className="task-link-heading-content">{children}</div>

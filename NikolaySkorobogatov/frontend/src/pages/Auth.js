@@ -4,7 +4,7 @@ import { BrandLogo } from '../components/common';
 import { invalidCredentialsMessage } from '../utils/taskFields';
 
 /** Формы входа и регистрации, клиентская проверка и передача аккаунта в App. */
-export function Auth({ onLogin, register, onSwitch }) {
+export function Auth({ onLogin, onDemo, register, onSwitch, sessionError }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -46,17 +46,24 @@ export function Auth({ onLogin, register, onSwitch }) {
   const usernameRules = register ? { required: true, maxLength: 50, pattern: '[A-Za-z0-9._\\-]+' } : {};
   const passwordRules = register ? { required: true, minLength: 8, maxLength: 32 } : {};
 
-  return <main className="auth"><form className="panel stack" onSubmit={submit} noValidate={!register}>
-    <h1 className="pineapple-brand"><BrandLogo /><span>ExamMangger</span></h1>
+  return <main className="auth">
+    <section className="preparation-hero auth-intro stack">
+      <strong className="app-brand"><BrandLogo /><span>ExamManager</span></strong>
+      <h1>Подготовка к сессии <em>по дням</em></h1>
+      <p>Добавьте экзамены и темы. Планировщик распределит занятия по срокам, приоритету и доступному времени.</p>
+      <button type="button" className="next-exam" onClick={onDemo}>Посмотреть пример расписания</button>
+    </section>
+    <form className="panel stack" onSubmit={submit} noValidate={!register}>
     <h2>{register ? 'Регистрация' : 'Вход'}</h2>
     <label>Логин<input name="username" autoComplete="username" {...usernameRules} /></label>
     <label>{register ? 'Пароль' : 'Пароль или код доступа'}<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} {...passwordRules} aria-describedby={register ? 'registration-password-hint' : undefined} />
       {register && <small id="registration-password-hint">8–32 символа: заглавная и строчная английские буквы, цифра и спецсимвол; без пробелов.</small>}
     </label>
-    {error && <p role="alert">{error}</p>}
+    {(error || sessionError) && <p role="alert">{error || sessionError}</p>}
     <button disabled={busy}>{register ? 'Создать аккаунт и войти' : 'Войти'}</button>
     <button disabled={busy} type="button" className="secondary" onClick={() => { setError(''); onSwitch(!register); }}>
       {register ? 'Уже есть аккаунт' : 'Зарегистрироваться'}
     </button>
-  </form></main>;
+    </form>
+  </main>;
 }
