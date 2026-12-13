@@ -4,12 +4,16 @@ from fastapi import APIRouter, Depends, Query
 from psycopg.errors import UniqueViolation
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt
 
-from app.api.admin_tasks import EditTask, Status, Task, parse_ids
+from app.api.admin_tasks import EditTask, Task, parse_ids
 from app.services.access import ApiError, database, user
 from app.services.admin_tasks import load_tasks, remove_task, summary, task_details
-from app.services.comparison import sorts
+from app.algorithms.graph import TaskDependencyCycleError, can_add_dependency
+from app.algorithms.recommendations import get_recommended_tasks
+from app.algorithms.searching import filter_tasks, search_tasks_by_name, SearchMode
+from app.algorithms.sorting import sort_tasks
+from app.services.comparison import top
 from app.services.task_import import add_task
-from app.services.tasks import ANY, EDIT, OWNER, Id, TaskId, require, require_quiet
+from app.services.tasks import ANY, EDIT, OWNER, Id, TaskId, require, require_quiet, check_dates, update_task
 
 router = APIRouter(prefix="/tasks", tags=["Задачи"])
 
@@ -27,41 +31,48 @@ class MemberRole(BaseModel):
 
 @router.get("")
 def my_tasks(account=Depends(user), db=Depends(database),
-             tagIds: list[str] = Query(default=[]), status: Status | None = None,
+             tagIds: list[str] = Query(default=[]), status: bool | None = None,
              priority: int | None = Query(None, ge=0, le=10),
              deadlineFrom: AwareDatetime | None = None, deadlineTo: AwareDatetime | None = None,
              sortBy: Literal["PRIORITY", "DEADLINE", "NAME"] | None = None,
              direction: Literal["ASC", "DESC"] = "ASC"):
-    tags = parse_ids(tagIds)
-    result = []
-    for task in load_tasks(db, user_id=account["id"]):
-        if tags and not any(t["id"] in tags for t in task["tags"]):
-            continue  # Теги: подходит хотя бы один из выбранных.
-        if status and task["status"] != status:
-            continue
-        if priority is not None and task["priority"] != priority:
-            continue
-        date = task["deadline"]
-        if deadlineFrom and (not date or date < deadlineFrom):
-            continue
-        if deadlineTo and (not date or date > deadlineTo):
-            continue
-        result.append(summary(task, account["id"]))
-
+    check_dates(deadlineFrom, deadlineTo)
+    tasks = load_tasks(db, user_id=account["id"])
+    tasks = filter_tasks(tasks, status, priority, deadlineFrom, deadlineTo, parse_ids(tagIds))
     if sortBy:
-        # Алгоритм выбирает администратор в настройках. Без sortBy порядок по ID.
-        name = db.execute("SELECT sort_algorithm FROM algorithm_settings WHERE id = 1").fetchone()["sort_algorithm"]
-        keys = []
-        for i, task in enumerate(result):
-            value = task[sortBy.lower()]
-            if sortBy == "NAME":
-                value = value.casefold()
-            keys.append((value is None, value, i))
-        keys = sorts[name](keys)
-        if direction == "DESC":
-            keys.reverse()
-        result = [result[i] for missing, value, i in keys]
-    return result
+        settings = db.execute("SELECT sort_algorithm FROM algorithm_settings WHERE id = 1").fetchone()
+        tasks = sort_tasks(tasks, sortBy, direction, settings["sort_algorithm"])
+    return [summary(task, account["id"]) for task in tasks]
+
+
+@router.get("/search")
+def search(name: str = Query(min_length=1, max_length=255), searchAlgorithm: SearchMode = "KMP",
+           account=Depends(user), db=Depends(database)):
+    if not name.strip() or "\x00" in name:
+        raise ApiError(400, "Введите название задачи")
+    tasks = load_tasks(db, user_id=account["id"])
+    found = search_tasks_by_name(tasks, name, searchAlgorithm)
+    return [summary(task, account["id"]) for task in found]
+
+
+@router.get("/top-priority")
+def best(n: int = Query(5, gt=0), account=Depends(user), db=Depends(database)):
+    tasks = load_tasks(db, user_id=account["id"])
+    settings = db.execute("SELECT top_n_algorithm FROM algorithm_settings WHERE id = 1").fetchone()
+    result = top(tasks, n, settings["top_n_algorithm"])
+    return [summary(task, account["id"]) for task in result]
+
+
+@router.get("/recommended")
+def recommended(taskIds: list[str] | None = Query(None), account=Depends(user), db=Depends(database)):
+    # Без параметра планируем все задачи. Пустой выбор даёт пустой план.
+    selected = None if taskIds is None else list(parse_ids(taskIds))
+    tasks = load_tasks(db, user_id=account["id"])
+    try:
+        plan = get_recommended_tasks(tasks, selected_ids=selected)
+    except TaskDependencyCycleError:
+        raise ApiError(409, "В зависимостях есть цикл", "TASK_DEPENDENCY_CYCLE")
+    return [summary(task, account["id"]) for task in plan]
 
 
 @router.post("", status_code=201)
@@ -83,21 +94,7 @@ def details(task_id: TaskId, account=Depends(user), db=Depends(database)):
 @router.put("/{task_id}", status_code=204)
 def edit(task_id: TaskId, data: EditTask, account=Depends(user), db=Depends(database)):
     require(db, account, task_id, EDIT)
-    db.execute("SELECT id FROM tasks WHERE id = %s FOR UPDATE", (task_id,))
-    if data.status == "completed":
-        waiting = db.execute("""
-            SELECT 1 FROM task_dependencies d JOIN tasks t ON t.id = d.dependency_task_id
-            WHERE d.task_id = %s AND t.status <> 'completed' LIMIT 1
-        """, (task_id,)).fetchone()
-        if waiting:
-            raise ApiError(409, "Нельзя завершить задачу, пока не выполнены все её зависимости",
-                           "TASK_COMPLETION_BLOCKED")
-    db.execute("""
-        UPDATE tasks SET name = %s, description = %s, priority = %s, status = %s,
-               deadline = %s, estimated_duration_minutes = %s WHERE id = %s
-    """, (data.name, data.description or "", data.priority, data.status,
-          data.deadline, data.estimatedDurationMinutes, task_id))
-    db.commit()
+    update_task(db, task_id, data)
 
 
 @router.delete("/{task_id}", status_code=204)
@@ -159,3 +156,39 @@ def remove_member(task_id: TaskId, user_id: Id, account=Depends(user), db=Depend
         raise ApiError(400, "Нельзя удалить владельца задачи", "OWNER_ROLE_LOCKED")
     db.execute("DELETE FROM task_members WHERE task_id = %s AND user_id = %s", (task_id, user_id))
     db.commit()
+
+
+@router.post("/{task_id}/dependencies/{other_id}", status_code=204)
+def add_dependency(task_id: TaskId, other_id: Id, account=Depends(user), db=Depends(database)):
+    # Две одновременные проверки не должны пропустить цикл A → B → A.
+    db.execute("LOCK TABLE task_dependencies IN SHARE ROW EXCLUSIVE MODE")
+    require(db, account, task_id, EDIT)
+    require(db, account, other_id, ANY)
+    if task_id == other_id:
+        raise ApiError(400, "Задача не может зависеть от себя")
+
+    done = db.execute("""
+        SELECT id FROM tasks WHERE id IN (%s, %s) AND status = 'completed'
+    """, (task_id, other_id))
+    completed = {row["id"] for row in done}
+    if task_id in completed and other_id not in completed:
+        raise ApiError(409, "Откройте текущую задачу или сначала выполните предыдущую",
+                       "TASK_COMPLETION_BLOCKED")
+
+    rows = db.execute("SELECT task_id, dependency_task_id FROM task_dependencies")
+    edges = [(row["task_id"], row["dependency_task_id"]) for row in rows]
+    if (task_id, other_id) in edges:
+        raise ApiError(409, "Зависимость уже есть", "TASK_DEPENDENCY_EXISTS")
+    if not can_add_dependency(edges, task_id, other_id):
+        raise ApiError(409, "Зависимость создаст цикл", "TASK_DEPENDENCY_CYCLE")
+    db.execute("INSERT INTO task_dependencies (task_id, dependency_task_id) VALUES (%s, %s)",
+               (task_id, other_id))
+    db.commit()
+
+
+@router.delete("/{task_id}/dependencies/{other_id}", status_code=204)
+def delete_dependency(task_id: TaskId, other_id: Id, account=Depends(user), db=Depends(database)):
+    if require_quiet(db, account, task_id, EDIT):
+        db.execute("DELETE FROM task_dependencies WHERE task_id = %s AND dependency_task_id = %s",
+                   (task_id, other_id))
+        db.commit()

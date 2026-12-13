@@ -45,3 +45,44 @@ def require_quiet(db, account, task_id, roles):
     if role not in roles:
         raise ApiError(403, "Нет доступа к задаче", "TASK_ACCESS_DENIED")
     return True
+
+
+def check_dates(start, end):
+    if start and end and start > end:
+        raise ApiError(400, "Начальная дата позже конечной", "VALIDATION_ERROR")
+
+
+def update_task(db, task_id, data):
+    # Пока проверяем и меняем статус, другой запрос не может поменять связи или статус.
+    db.execute("LOCK TABLE task_dependencies IN SHARE ROW EXCLUSIVE MODE")
+    task = db.execute("SELECT status FROM tasks WHERE id = %s FOR UPDATE", (task_id,)).fetchone()
+    if not task:
+        raise ApiError(404, "Задача не найдена", "TASK_NOT_FOUND")
+
+    if data.status:
+        waiting = db.execute("""
+            SELECT 1 FROM task_dependencies d JOIN tasks t ON t.id = d.dependency_task_id
+            WHERE d.task_id = %s AND t.status <> 'completed' LIMIT 1
+        """, (task_id,)).fetchone()
+        if waiting:
+            raise ApiError(409, "Сначала выполните все предыдущие задачи", "TASK_COMPLETION_BLOCKED")
+        status = "completed"
+    elif task["status"] == "completed":
+        finished = db.execute("""
+            SELECT 1 FROM task_dependencies d JOIN tasks t ON t.id = d.task_id
+            WHERE d.dependency_task_id = %s AND t.status = 'completed' LIMIT 1
+        """, (task_id,)).fetchone()
+        if finished:
+            raise ApiError(409, "Сначала откройте выполненные задачи, которые зависят от этой",
+                           "TASK_REOPEN_BLOCKED")
+        status = "planned"
+    else:
+        # При правке названия сохраняем старый статус started, если он был.
+        status = task["status"]
+
+    db.execute("""
+        UPDATE tasks SET name = %s, description = %s, priority = %s, status = %s,
+               deadline = %s, estimated_duration_minutes = %s WHERE id = %s
+    """, (data.name, data.description or "", data.priority, status,
+          data.deadline, data.estimatedDurationMinutes, task_id))
+    db.commit()

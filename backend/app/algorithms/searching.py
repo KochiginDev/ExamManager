@@ -1,4 +1,8 @@
+import re
+from typing import Literal
 from datetime import datetime
+
+from app.algorithms.sorting import merge_sort
 
 
 def _get(obj, key, default=None):
@@ -55,23 +59,41 @@ def kmp_contains(text: str, pattern: str) -> bool:
     return False
 
 
-# отбирает уникальные задачи по подстроке в названии
-def search_tasks_by_name(tasks, query: str) -> list:
-    if not query or not query.strip() or "\x00" in query:
-        return []
+SearchMode = Literal["KMP", "LINEAR", "BINARY"]
 
-    res = []
-    seen = set()
+
+def words(text):
+    # Дефис, запятая и другие знаки препинания разделяют слова.
+    return re.findall(r"[^\W_]+", text.lower())
+
+
+def word_index(tasks, ordered=True):
+    ids = {}
     for task in tasks:
-        tid = _get(task, "id")
-        if tid is not None and tid in seen:
-            continue
-        name = _get(task, "name") or ""
-        if kmp_contains(name, query):
-            res.append(task)
-            if tid is not None:
-                seen.add(tid)
-    return res
+        for word in words(task["name"]):
+            ids.setdefault(word, set()).add(task["id"])
+    names = [{"name": word} for word in ids]
+    if ordered:
+        names = merge_sort(names, "NAME")
+    return [(item["name"], list(ids[item["name"]])) for item in names]
+
+
+def search_tasks_by_name(tasks, query, mode="KMP"):
+    if not query.strip():
+        return []
+    if mode == "KMP":
+        return [task for task in tasks if kmp_contains(task["name"], query)]
+
+    # В индекс попадают только доступные пользователю задачи.
+    index = word_index(tasks, ordered=mode == "BINARY")
+    find = binary_search_word if mode == "BINARY" else linear_search_word
+    matches = {task["id"] for task in tasks}
+    terms = words(query)
+    if not terms:
+        return []
+    for word in terms:
+        matches.intersection_update(find(index, word))
+    return [task for task in tasks if task["id"] in matches]
 
 
 # линейный поиск точного слова в индексе (слово, список ID задач)
@@ -111,12 +133,10 @@ def filter_tasks(
     deadline_from=None,
     deadline_to=None,
     tag_ids=None,
-    name_query=None,
 ) -> list:
     dt_from = _to_dt(deadline_from)
     dt_to = _to_dt(deadline_to)
     tags_set = set(tag_ids) if tag_ids else set()
-    check_name = bool(name_query and name_query.strip())
 
     res = []
     for task in tasks:
@@ -140,9 +160,6 @@ def filter_tasks(
             task_tags = {t if isinstance(t, int) else _get(t, "id") for t in raw_tags}
             if not (task_tags & tags_set):
                 continue
-
-        if check_name and not kmp_contains(_get(task, "name") or "", name_query):
-            continue
 
         res.append(task)
     return res

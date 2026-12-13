@@ -4,28 +4,9 @@ import random
 from statistics import median
 from time import perf_counter
 
-from app.services.comparison import merge, sorts, top
-
-
-def linear(items, target):
-    for value in items:
-        if value == target:
-            return True
-    return False
-
-
-def binary(items, target):
-    left = 0
-    right = len(items) - 1
-    while left <= right:
-        middle = (left + right) // 2
-        if items[middle] == target:
-            return True
-        if items[middle] < target:
-            left = middle + 1
-        else:
-            right = middle - 1
-    return False
+from app.algorithms.searching import linear_search_word, binary_search_word, word_index
+from app.algorithms.sorting import sort_tasks
+from app.services.comparison import top
 
 
 def measure(function, items, expected, *args):
@@ -41,23 +22,26 @@ def measure(function, items, expected, *args):
 
 def run():
     randomizer = random.Random(42)
+    methods = ["MERGE", "QUICK", "INSERTION"]
     with open("results.csv", "w", newline="") as file:
         writer = csv.writer(file, lineterminator="\n")
-        writer.writerow(["size", "linear", "binary", "prepare", *sorts, "top_merge", "top_bst"])
+        writer.writerow(["size", "linear", "binary", "prepare", *methods, "top_merge", "top_bst"])
         for size in [100, 500, 1000, 5000, 10000, 50000]:
-            ids = list(range(size))
-            randomizer.shuffle(ids)
-            # Эталон нужен только для проверки результата, вне замера.
-            ordered = list(range(size))
-            keys = [(-randomizer.randint(0, 10), i) for i in ids]
-            expected = merge(keys)[:10]
-            row = [size, measure(linear, ids, False, -1),
-                   measure(binary, ordered, False, -1), measure(merge, ids, ordered)]
-            for sort in sorts.values():
-                row.append(measure(sort, ids, ordered))
+            tasks = [{"id": i, "name": f"Тема{i}", "priority": randomizer.randint(0, 10)}
+                     for i in range(1, size + 1)]
+            randomizer.shuffle(tasks)
+            index = word_index(tasks)
+            # Эталоны готовим отдельно, вне замеров.
+            ordered = sort_tasks(tasks, "PRIORITY", "ASC", "MERGE")
+            best = sort_tasks(tasks, "PRIORITY", "DESC", "MERGE")[:10]
+            row = [size, measure(linear_search_word, index, [], "нет"),
+                   measure(binary_search_word, index, [], "нет"), measure(word_index, tasks, index)]
+            for method in methods:
+                row.append(measure(sort_tasks, tasks, ordered, "PRIORITY", "ASC", method))
             for method in ["MERGE", "BST"]:
-                row.append(measure(top, keys, expected, 10, method))
+                row.append(measure(top, tasks, best, 10, method))
             writer.writerow(row)
+            file.flush()
             print(row, flush=True)
 
 

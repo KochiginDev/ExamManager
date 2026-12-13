@@ -47,6 +47,19 @@ def _is_before(a, b, sort_by: str, direction: str) -> bool:
 # сортировка вставками
 def insertion_sort(tasks: list, sort_by: str = "PRIORITY", direction: str = "ASC") -> list:
     arr = list(tasks)
+    # При сравнении приоритетов один раз вычисляем ключи для всех задач.
+    if sort_by.upper() == "PRIORITY":
+        sign = -1 if direction.upper() == "DESC" else 1
+        pairs = [(sign * _get(t, "priority", 0), _get(t, "id", 0), i) for i, t in enumerate(arr)]
+        for i in range(1, len(pairs)):
+            cur = pairs[i]
+            j = i
+            while j > 0 and cur < pairs[j - 1]:
+                pairs[j] = pairs[j - 1]
+                j -= 1
+            pairs[j] = cur
+        return [arr[i] for _, _, i in pairs]
+
     for i in range(1, len(arr)):
         cur = arr[i]
         j = i - 1
@@ -84,11 +97,14 @@ def merge_sort(tasks: list, sort_by: str = "PRIORITY", direction: str = "ASC") -
 
 
 # быстрая сортировка
-def quick_sort(tasks: list, sort_by: str = "PRIORITY", direction: str = "ASC") -> list:
+def quick_sort(tasks: list, sort_by: str = "PRIORITY", direction: str = "ASC", depth=0) -> list:
     arr = list(tasks)
     if len(arr) <= 1:
         return arr
 
+    # При неудачном выборе опорных элементов не переполняем стек.
+    if depth >= 64:
+        return merge_sort(arr, sort_by, direction)
     pivot = arr[len(arr) // 2]
     less, equal, greater = [], [], []
     for item in arr:
@@ -100,9 +116,9 @@ def quick_sort(tasks: list, sort_by: str = "PRIORITY", direction: str = "ASC") -
             equal.append(item)
 
     return (
-        quick_sort(less, sort_by, direction)
+        quick_sort(less, sort_by, direction, depth + 1)
         + equal
-        + quick_sort(greater, sort_by, direction)
+        + quick_sort(greater, sort_by, direction, depth + 1)
     )
 
 
@@ -154,7 +170,7 @@ def _merge_top_n(left: list, right: list) -> list:
     return res
 
 
-def _sort_for_top_n(tasks: list, algorithm: str) -> list:
+def _sort_for_top_n(tasks: list, algorithm: str, depth=0) -> list:
     arr = list(tasks)
     algo = (algorithm or "MERGE").upper()
 
@@ -168,7 +184,7 @@ def _sort_for_top_n(tasks: list, algorithm: str) -> list:
             arr[j + 1] = cur
         return arr
 
-    if algo == "QUICK":
+    if algo == "QUICK" and depth < 64:
         if len(arr) <= 1:
             return arr
         pivot = arr[len(arr) // 2]
@@ -180,7 +196,7 @@ def _sort_for_top_n(tasks: list, algorithm: str) -> list:
                 greater.append(item)
             else:
                 equal.append(item)
-        return _sort_for_top_n(less, "QUICK") + equal + _sort_for_top_n(greater, "QUICK")
+        return _sort_for_top_n(less, "QUICK", depth + 1) + equal + _sort_for_top_n(greater, "QUICK", depth + 1)
 
     if len(arr) <= 1:
         return arr

@@ -322,7 +322,7 @@ paths:
         с любой ролью: owner, editor или viewer. Совместные задачи возвращаются один раз.
         Для выбора своих задач администратор передаёт собственный ID в userIds.
         Несуществующие ID не добавляют задач в результат; если все ID отсутствуют, список пуст.
-        Необязательный query ищет единую подстроку названия через КМП без учёта регистра.
+        По умолчанию query ищет единую подстроку названия через КМП без учёта регистра.
         Отсутствующий, пустой или пробельный query не ограничивает список.
         Поиск совмещается с остальными фильтрами и выбранной сортировкой.
         Остальные фильтры и поля сортировки совпадают с GET /tasks.
@@ -332,11 +332,12 @@ paths:
         Без sortBy сортировка алгоритмом не выполняется, executionTimeMs равен null.
       operationId: getAdminTasks
       parameters:
+        - $ref: '#/components/parameters/SearchAlgorithm'
         - $ref: '#/components/parameters/UserIdsFilter'
         - name: query
           in: query
           required: false
-          description: Подстрока названия до 255 символов без U+0000; пустое или пробельное значение не ограничивает список
+          description: Поисковый запрос до 255 символов без U+0000; пустое или пробельное значение не ограничивает список
           schema:
             type: string
             maxLength: 255
@@ -367,7 +368,7 @@ paths:
       description: |
         Доступно только ADMIN. ownerUserId обязателен и должен указывать на существующего пользователя.
         Выбранный пользователь становится автором и единственным участником с ролью owner.
-        Администратор автоматически в участники не добавляется. Начальный статус — planned.
+        Администратор автоматически в участники не добавляется. Начальный статус — false.
         Создание задачи и добавление владельца выполняются в одной транзакции.
       operationId: createAdminTask
       requestBody:
@@ -426,7 +427,7 @@ paths:
         поддержка BOM, кавычек и многострочных полей совпадают с POST /tasks/import.
         Для проверки используется элемент adminTask общей XSD-схемы import/tasks.xsd.
         Каждый указанный пользователь становится автором и владельцем своей задачи;
-        статус — planned. Администратор не добавляется в участники автоматически.
+        статус — false. Администратор не добавляется в участники автоматически.
         Перед сохранением проверяется существование всех владельцев, уникальность ключей,
         существование ссылок и отсутствие повторных связей, самоссылок и циклов.
         Ошибки XSD и отсутствующих владельцев содержат поля и индексы JSON с нуля
@@ -576,7 +577,7 @@ paths:
         '404':
           $ref: '#/components/responses/TaskNotFound'
         '409':
-          description: Есть невыполненные зависимости (TASK_COMPLETION_BLOCKED)
+          description: Нарушена зависимость (TASK_COMPLETION_BLOCKED или TASK_REOPEN_BLOCKED)
           content:
             application/json:
               schema:
@@ -732,21 +733,22 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /tasks/search:
     get:
-      summary: Найти задачи по подстроке названия
+      summary: Найти задачи по названию
       description: |
-        Поиск среди доступных пользователю задач через алгоритм Кнута — Морриса — Пратта
+        Поиск среди доступных пользователю задач по умолчанию через алгоритм Кнута — Морриса — Пратта
         без учёта регистра. Учитываются задачи с любой ролью участия, в том числе для ADMIN.
-        Запрос используется как единая подстрока, порядок символов и пробелы значимы.
+        В режиме KMP запрос используется как единая подстрока, порядок символов и пробелы значимы.
         Например, запрос «чёт» найдёт задачу «Подготовить отчёт».
         При отсутствии совпадений возвращается пустой массив.
         Отсутствующий, пустой или состоящий только из пробелов запрос отклоняется с 400.
         Задачи не дублируются, порядок не гарантируется.
       operationId: searchTasks
       parameters:
+        - $ref: '#/components/parameters/SearchAlgorithm'
         - name: name
           in: query
           required: true
-          description: Непустая подстрока названия задачи, до 255 символов, без U+0000; пробелы значимы
+          description: Непустой запрос, до 255 символов, без U+0000; пробелы значимы
           schema:
             type: string
             minLength: 1
@@ -773,7 +775,7 @@ paths:
         XML-представление формируется только в памяти; загружать XML не требуется.
         Ошибки ограничений XSD собираются в одну строку message.
         Ошибки структуры файла, формата числа или даты отклоняются сразу.
-        Пользователь становится автором и владельцем задач; статус — planned.
+        Пользователь становится автором и владельцем задач; статус — false.
         JSON — непустой массив объектов; каждый объект должен содержать все пять полей:
         name, description, priority, deadline, estimatedDurationMinutes.
         Поля description, deadline и estimatedDurationMinutes допускают null;
@@ -902,7 +904,7 @@ paths:
         При одновременном редактировании сохраняется весь набор полей из последней записи.
         Изменение доступно владельцу, редактору
         и администратору, которому участие в задаче не требуется.
-        Установить статус completed можно только после выполнения всех прямых
+        Установить статус true можно только после выполнения всех прямых
         зависимостей задачи. Иначе возвращается 409 с кодом TASK_COMPLETION_BLOCKED.
       operationId: updateTask
       requestBody:
@@ -925,7 +927,7 @@ paths:
         '404':
           $ref: '#/components/responses/TaskNotFound'
         '409':
-          description: Нельзя завершить задачу, пока не выполнены все её зависимости
+          description: Нельзя завершить задачу раньше её зависимостей или открыть её при выполненной зависимой задаче (TASK_REOPEN_BLOCKED)
           content:
             application/json:
               schema:
@@ -981,7 +983,7 @@ paths:
         '404':
           $ref: '#/components/responses/TaskNotFound'
         '409':
-          description: Зависимость уже существует или создаёт цикл
+          description: Связь уже есть, создаёт цикл или добавляет невыполненную зависимость к выполненной задаче
           content:
             application/json:
               schema:
@@ -1378,6 +1380,14 @@ components:
         type: integer
         format: int64
         minimum: 1
+    SearchAlgorithm:
+      name: searchAlgorithm
+      in: query
+      description: KMP ищет подстроку, LINEAR и BINARY ищут все слова целиком в любом порядке
+      schema:
+        type: string
+        enum: [KMP, LINEAR, BINARY]
+        default: KMP
     UserIdsFilter:
       name: userIds
       in: query
@@ -1421,7 +1431,7 @@ components:
       name: deadlineTo
       in: query
       required: false
-      description: Верхняя граница дедлайна включительно
+      description: Верхняя граница дедлайна включительно. Если она раньше deadlineFrom, возвращается 400
       schema:
         type: string
         format: date-time
@@ -1631,11 +1641,8 @@ components:
       description: Роль пользователя в API (UserApiRole), независимая от роли участника задачи
       enum: [USER, ADMIN]
     TaskStatus:
-      type: string
-      description: |
-        В API хранятся технические английские значения.
-        Пользовательский интерфейс переводит их на русский.
-      enum: [planned, started, completed]
+      type: boolean
+      description: true для выполненной задачи, false для остальных
     TaskMemberRole:
       type: string
       enum: [owner, editor, viewer]
@@ -1730,8 +1737,7 @@ components:
           $ref: '#/components/schemas/TaskStatus'
         deadline:
           type: string
-          nullable: true
-          format: date-time
+          description: Дата и время ISO 8601 или пустая строка
           example: '2026-11-15T18:00:00Z'
         estimatedDurationMinutes:
           $ref: '#/components/schemas/EstimatedDurationMinutes'
@@ -1909,7 +1915,7 @@ components:
         deadline:
           type: string
           nullable: true
-          format: date-time
+          description: Дата и время ISO 8601, пустая строка или null
           example: '2026-11-15T18:00:00Z'
         estimatedDurationMinutes:
           $ref: '#/components/schemas/EstimatedDurationMinutes'
@@ -1943,7 +1949,7 @@ components:
         deadline:
           type: string
           nullable: true
-          format: date-time
+          description: Дата и время ISO 8601, пустая строка или null
           example: '2026-12-10T12:00:00Z'
         estimatedDurationMinutes:
           $ref: '#/components/schemas/EstimatedDurationMinutes'
@@ -1976,8 +1982,7 @@ components:
         deadline:
           type: string
           nullable: true
-          format: date-time
-          description: Отсутствие поля или null удаляет срок задачи
+          description: Дата и время ISO 8601. Пустая строка, отсутствие поля или null удаляют срок задачи
           example: '2026-11-20T18:00:00Z'
         estimatedDurationMinutes:
           $ref: '#/components/schemas/EstimatedDurationMinutes'

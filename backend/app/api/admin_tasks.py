@@ -2,15 +2,17 @@ from time import perf_counter
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, StrictInt, field_validator
 
 from app.services.access import admin, database
-from app.services.admin_tasks import contains, load_tasks, remove_task, summary, task_details
-from app.services.comparison import sorts, top
+from app.services.admin_tasks import load_tasks, remove_task, summary, task_details
+from app.algorithms.searching import filter_tasks, search_tasks_by_name, SearchMode
+from app.services.tasks import check_dates, update_task, TaskId
+from app.algorithms.sorting import sort_tasks
+from app.services.comparison import top
 from app.services.task_import import add_task
 
 router = APIRouter(prefix="/admin/tasks", tags=["Задачи администратора"], dependencies=[Depends(admin)])
-Status = Literal["planned", "started", "completed"]
 
 
 class Task(BaseModel):
@@ -24,6 +26,8 @@ class Task(BaseModel):
     @field_validator("deadline", mode="before")
     @classmethod
     def date_string(cls, value):
+        if value == "":
+            return None
         if value is not None and not isinstance(value, str):
             raise ValueError("Ожидается дата в формате ISO 8601")
         return value
@@ -44,7 +48,7 @@ class NewTask(Task):
 
 
 class EditTask(Task):
-    status: Status
+    status: StrictBool
 
 
 def parse_ids(values):
@@ -62,49 +66,29 @@ def parse_ids(values):
 @router.get("")
 def tasks(account=Depends(admin), db=Depends(database),
           userIds: list[str] = Query(default=[]), tagIds: list[str] = Query(default=[]),
-          status: Status | None = None, priority: int | None = Query(None, ge=0, le=10),
+          status: bool | None = None, priority: int | None = Query(None, ge=0, le=10),
           deadlineFrom: AwareDatetime | None = None, deadlineTo: AwareDatetime | None = None,
-          query: str = Query("", max_length=255),
+          query: str = Query("", max_length=255), searchAlgorithm: SearchMode = "KMP",
           sortBy: Literal["PRIORITY", "DEADLINE", "NAME"] | None = None,
           direction: Literal["ASC", "DESC"] = "ASC",
           algorithm: Literal["MERGE", "QUICK", "INSERTION"] = "MERGE"):
+    check_dates(deadlineFrom, deadlineTo)
     users = parse_ids(userIds)
     tags = parse_ids(tagIds)
     if "\x00" in query:
         raise HTTPException(400, "Проверьте строку поиска")
-    result = []
-    for task in load_tasks(db):
-        if users and not any(m["userId"] in users for m in task["members"]):
-            continue
-        if tags and not any(t["id"] in tags for t in task["tags"]):
-            continue
-        if status and task["status"] != status:
-            continue
-        if priority is not None and task["priority"] != priority:
-            continue
-        date = task["deadline"]
-        if deadlineFrom and (not date or date < deadlineFrom):
-            continue
-        if deadlineTo and (not date or date > deadlineTo):
-            continue
-        if query.strip() and not contains(task["name"].casefold(), query.casefold()):
-            continue
-        result.append(summary(task, account["id"]))
-
+    tasks = load_tasks(db)
+    if users:
+        tasks = [t for t in tasks if any(m["userId"] in users for m in t["members"])]
+    tasks = filter_tasks(tasks, status, priority, deadlineFrom, deadlineTo, tags)
+    if query.strip():
+        tasks = search_tasks_by_name(tasks, query, searchAlgorithm)
     elapsed = None
     if sortBy:
-        keys = []
-        for i, task in enumerate(result):
-            value = task[sortBy.lower()]
-            if sortBy == "NAME":
-                value = value.casefold()
-            keys.append((value is None, value, i))
         start = perf_counter()
-        keys = sorts[algorithm](keys)
-        if direction == "DESC":
-            keys.reverse()
+        tasks = sort_tasks(tasks, sortBy, direction, algorithm)
         elapsed = (perf_counter() - start) * 1000
-        result = [result[i] for missing, value, i in keys]
+    result = [summary(task, account["id"]) for task in tasks]
     return {"result": result, "executionTimeMs": elapsed}
 
 
@@ -113,17 +97,11 @@ def best(account=Depends(admin), db=Depends(database),
          userId: int | None = Query(None, gt=0), n: int = Query(5, gt=0),
          algorithm: Literal["BST", "MERGE", "QUICK", "INSERTION"] = "BST"):
     target = userId or account["id"]
-    tasks_by_id = {}
-    keys = []
-    for task in load_tasks(db):
-        if any(m["userId"] == target for m in task["members"]):
-            tasks_by_id[task["id"]] = task
-            date = task["deadline"]
-            keys.append((-task["priority"], date is None, date, task["id"]))
+    tasks = load_tasks(db, user_id=target)
     start = perf_counter()
-    chosen = top(keys, n, algorithm)
+    chosen = top(tasks, n, algorithm)
     elapsed = (perf_counter() - start) * 1000
-    result = [summary(tasks_by_id[key[-1]], account["id"]) for key in chosen]
+    result = [summary(task, account["id"]) for task in chosen]
     return {"result": result, "executionTimeMs": elapsed}
 
 
@@ -138,24 +116,15 @@ def create(data: NewTask, db=Depends(database)):
 
 
 @router.get("/{task_id}")
-def details(task_id: int, db=Depends(database)):
+def details(task_id: TaskId, db=Depends(database)):
     return task_details(db, task_id)
 
 
 @router.put("/{task_id}", status_code=204)
-def edit(task_id: int, data: EditTask, db=Depends(database)):
-    task = task_details(db, task_id)
-    if data.status == "completed":
-        for other in task["dependencies"]:
-            if other["status"] != "completed":
-                raise HTTPException(409, "Сначала выполните задачи, от которых зависит эта")
-    db.execute("""
-        UPDATE tasks SET name = %s, description = %s, priority = %s, status = %s,
-               deadline = %s, estimated_duration_minutes = %s WHERE id = %s
-    """, (data.name, data.description or "", data.priority, data.status,
-          data.deadline, data.estimatedDurationMinutes, task_id))
+def edit(task_id: TaskId, data: EditTask, db=Depends(database)):
+    update_task(db, task_id, data)
 
 
 @router.delete("/{task_id}", status_code=204)
-def delete(task_id: int, db=Depends(database)):
+def delete(task_id: TaskId, db=Depends(database)):
     remove_task(db, task_id)
