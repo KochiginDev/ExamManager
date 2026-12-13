@@ -60,11 +60,7 @@ export async function fetchTaskList(path, signal) {
 /** Формирует полный объект для PUT, сохраняя неизменённые поля. */
 export function taskUpdatePayload(current, changes = {}) {
   const task = {...current, ...changes};
-  // Сохраняем формат ответа сервера и исходное значение при обновлении других полей.
-  const completed = isTaskCompleted(task.status);
-  const status = typeof current.status === 'boolean' ? completed
-    : completed === isTaskCompleted(current.status) ? current.status
-      : completed ? 'completed' : 'planned';
+  const status = isTaskCompleted(task.status);
   return {name:task.name, description:task.description ?? null, priority:task.priority,
     status, deadline:task.deadline ?? null, estimatedDurationMinutes:task.estimatedDurationMinutes ?? null};
 }

@@ -48,6 +48,7 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
   const [dataRevision, setDataRevision] = useState(0);
   const [syncError, setSyncError] = useState('');
   const [query, setQuery] = useState('');
+  const [searchAlgorithm, setSearchAlgorithm] = useState('KMP');
   const [activeTool, setActiveTool] = useState(null);
   const [listLoading, setListLoading] = useState(true);
   const [listLoadError, setListLoadError] = useState('');
@@ -115,17 +116,19 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
       listLabel = 'Сортировка: ' + algorithms[effectiveSortAlgorithm];
     }
     const name = query.trim() ? query : '';
-    if (!adminArea && adminUserId != null && serverSortFields.has(sort) && name) params.set('query',name);
+    if (name && (adminArea || (adminUserId != null && serverSortFields.has(sort)))) {
+      params.set('query', name);
+      params.set('searchAlgorithm', searchAlgorithm);
+    }
     if(adminArea){
       adminFilter.forEach(id=>params.append('userIds',id));
-      if(name)params.set('query',name);
       if(serverSortFields.has(sort))params.set('algorithm',effectiveSortAlgorithm);
     }
     const requests = [
       fetchTaskList(tasksBase, controller.signal),
       params.size ? fetchTaskList(adminArea?tasksBase+'?'+params:taskListPath(params, adminUserId, serverSortFields.has(sort) ? effectiveSortAlgorithm : null), controller.signal) : null,
-      !adminArea&&name ? fetchTaskList('/tasks/search?' + new URLSearchParams({ name }), controller.signal) : null,
-      adminArea&&name ? fetchTaskList('/admin/tasks?' + new URLSearchParams([['query',name],...adminFilter.map(id=>['userIds',id])]), controller.signal) : null,
+      !adminArea&&name ? fetchTaskList('/tasks/search?' + new URLSearchParams({ name, searchAlgorithm }), controller.signal) : null,
+      adminArea&&name ? fetchTaskList('/admin/tasks?' + new URLSearchParams([['query',name],['searchAlgorithm',searchAlgorithm],...adminFilter.map(id=>['userIds',id])]), controller.signal) : null,
     ];
     try {
       const [all, filtered, matches, adminSearch] = await Promise.all(requests);
@@ -146,7 +149,7 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
         throw err;
       }
     } finally { if (request === requestNumber.current) setListLoading(false); }
-  }, [status, tagFilter, priority, deadlineFrom, deadlineTo, invalidDateRange, sort, direction, effectiveSortAlgorithm, query, adminUserId, adminArea, adminFilter, tasksBase]);
+  }, [status, tagFilter, priority, deadlineFrom, deadlineTo, invalidDateRange, sort, direction, effectiveSortAlgorithm, query, searchAlgorithm, adminUserId, adminArea, adminFilter, tasksBase]);
 
   // После асинхронной записи используем текущие фильтры, а не значения при её начале.
   const latestLoad = useRef(load);
@@ -481,12 +484,19 @@ export function Workspace({ user, onLogout, tab, onTabChange, routeTaskId, onTas
         <section className="task-search" aria-labelledby="search-heading">
             <h2 id="search-heading">Поиск задач</h2>
             <div className="search-tool-row"><div className="task-search-field"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
-            <input type="search" maxLength={255} aria-label="Поиск по названию" placeholder="Введите название задачи…"
+            <input type="search" maxLength={255} aria-label="Поиск по названию" placeholder={searchAlgorithm === 'KMP' ? 'Часть названия…' : 'Введите слова целиком…'}
               value={query} onChange={event => { if (event.target.value === query) return; loadController.current?.abort(); requestNumber.current += 1; setListLoading(true); setQuery(event.target.value); }} /></div>
             <div className="search-tool-buttons">
               <div className="search-tool-button-wrap"><button type="button" data-tool="sort" className={'secondary search-tool-button' + (sort ? ' has-selection' : '')} aria-label="Сортировка" aria-expanded={activeTool === 'sort'} aria-controls="task-sort-panel" onClick={() => setActiveTool(value => value === 'sort' ? null : 'sort')}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 19V5m-4 4 4-4 4 4M16 5v14m-4-4 4 4 4-4"/></svg></button><span className="search-tool-tip" aria-hidden="true">Сортировка</span></div>
               <div className="search-tool-button-wrap"><button type="button" data-tool="filters" className={'secondary search-tool-button' + (filterActive ? ' has-selection' : '')} aria-label="Фильтры" aria-expanded={activeTool === 'filters'} aria-controls="task-filter-panel" onClick={() => setActiveTool(value => value === 'filters' ? null : 'filters')}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg></button><span className="search-tool-tip" aria-hidden="true">Фильтры</span></div>
             </div></div>
+            <label className="search-method">Способ поиска
+              <select value={searchAlgorithm} onChange={event => setSearchAlgorithm(event.target.value)}>
+                <option value="KMP">По подстроке · КМП</option>
+                <option value="LINEAR">По словам · линейный</option>
+                <option value="BINARY">По словам · бинарный</option>
+              </select>
+            </label>
             {(listLoading || listLoadError || (adminUserId != null && query.trim() && Number.isFinite(timings?.search))) && <div className="task-search-info">{(listLoading||listLoadError)&&<small>{listLoading ? 'Поиск и загрузка…' : 'Не удалось обновить результаты'}</small>}{adminUserId != null && !listLoading && !listLoadError && query.trim() && <ExecutionTime label="Время поиска" value={timings?.search}/>}</div>}
           </section>
         <div className="task-tools-grid task-tools-controls separate-tools" hidden={!activeTool}>

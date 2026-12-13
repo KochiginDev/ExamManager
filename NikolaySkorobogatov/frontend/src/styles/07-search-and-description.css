@@ -37,3 +37,18 @@ button.search-tool-button.secondary.has-selection {background:#e7f0e7;border-col
 .task-description-inline button.description-more.secondary:focus-visible,.search-tool-button:focus-visible {outline:2px solid #184c3d;outline-offset:2px;}
 .task-description-inline .description-error {font-size:.84rem;}
 .ranking-task .task-description-inline {margin-top:2px;}
+
+.task-search .search-method {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  color: #35574a;
+  font-size: 0.88rem;
+}
+.task-search .search-method select {
+  width: auto;
+  max-width: 100%;
+  padding: 6px 12px;
+  font-size: inherit;
+}

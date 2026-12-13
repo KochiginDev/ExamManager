@@ -2,10 +2,9 @@ import pytest
 
 from app.algorithms.graph import can_add_dependency, has_cycle
 from app.algorithms.recommendations import get_recommended_tasks
-from app.algorithms.searching import linear_search_word, binary_search_word
+from app.algorithms.searching import linear_search_word, binary_search_word, word_index
 from app.algorithms.sorting import sort_tasks
 from app.services.comparison import top
-from benchmarks.run import word_index
 
 
 @pytest.mark.parametrize("data", [[], [3], [3, 1, 3, 2], list(range(100, 0, -1))])

@@ -4,19 +4,9 @@ import random
 from statistics import median
 from time import perf_counter
 
-from app.algorithms.searching import linear_search_word, binary_search_word
+from app.algorithms.searching import linear_search_word, binary_search_word, word_index
 from app.algorithms.sorting import sort_tasks
 from app.services.comparison import top
-
-
-def word_index(tasks):
-    words = {}
-    for task in tasks:
-        for word in task["name"].lower().split():
-            words.setdefault(word, set()).add(task["id"])
-    names = [{"name": word} for word in words]
-    ordered = sort_tasks(names, "NAME")
-    return [(item["name"], list(words[item["name"]])) for item in ordered]
 
 
 def measure(function, items, expected, *args):

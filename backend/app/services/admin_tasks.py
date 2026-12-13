@@ -3,7 +3,7 @@ from fastapi import HTTPException
 
 def load_tasks(db, task_id=None, user_id=None):
     sql = """
-        SELECT id, name, description, priority, status, deadline,
+        SELECT id, name, description, priority, (status = 'completed') AS status, deadline,
                estimated_duration_minutes AS "estimatedDurationMinutes", created_at AS "createdAt"
         FROM tasks
     """
@@ -39,7 +39,7 @@ def load_tasks(db, task_id=None, user_id=None):
     for tag in tags:
         tasks[tag.pop("task_id")]["tags"].append(tag)
     links = db.execute("""
-        SELECT d.task_id, t.id, t.name, t.status
+        SELECT d.task_id, t.id, t.name, (t.status = 'completed') AS status
         FROM task_dependencies d JOIN tasks t ON t.id = d.dependency_task_id
         WHERE d.task_id = ANY(%s)
     """, (ids,))
@@ -48,11 +48,18 @@ def load_tasks(db, task_id=None, user_id=None):
     return rows
 
 
+def format_task(task):
+    # В базе срок остаётся датой. В ответе по ТЗ это всегда строка.
+    date = task["deadline"]
+    task["deadline"] = date.isoformat() if date else ""
+    return task
+
+
 def task_details(db, task_id):
     tasks = load_tasks(db, task_id)
     if not tasks:
         raise HTTPException(404, "Задача не найдена")
-    return tasks[0]
+    return format_task(tasks[0])
 
 
 def summary(task, current_id):
@@ -66,10 +73,11 @@ def summary(task, current_id):
             task["owner"] = {"id": member["userId"], "username": member["username"]}
         if member["userId"] == current_id:
             task["currentUserRole"] = member["role"]
-    return task
+    return format_task(task)
 
 
 def remove_task(db, task_id):
+    db.execute("LOCK TABLE task_dependencies IN SHARE ROW EXCLUSIVE MODE")
     # Для цепочки A → B → C перед удалением B добавляем A → C.
     db.execute("SELECT id FROM tasks WHERE id = %s FOR UPDATE", (task_id,))
     db.execute("""
