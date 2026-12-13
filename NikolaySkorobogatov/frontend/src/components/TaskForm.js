@@ -3,7 +3,7 @@ import { DependencyGroup } from './DependencyGroup';
 import { MemberAvatar, MemberPicker } from './Members';
 import { HelpTip } from './common';
 import { directLinks, planDependencyChanges, relativeEdges, relativeRemovals } from '../utils/dependencies';
-import { canManageTag, isSystemTag, localDateTime, roleLabels, statuses } from '../utils/taskFields';
+import { canManageTag, isSystemTag, isTaskCompleted, localDateTime, roleLabels, statuses } from '../utils/taskFields';
 
 /** Обозначает тег, который нельзя редактировать. */
 export function SystemTagLabel({ tag }) {
@@ -97,10 +97,11 @@ export function TaskForm({ task, onSave, onCancel, tags = [], directory, user, a
     const duration = hours * 60 + minutes;
     if (!Number.isInteger(duration) || duration < 0 || duration > 2147483647) { setError('Укажите допустимую длительность.'); return; }
     values.estimatedDurationMinutes = duration || null;
-    values.status = form.get('status');
+    values.status = form.get('status') === 'true';
     // Сравниваем с исходной формой; перед PUT объединяем изменения с актуальным ответом сервера.
     const changes = task
-      ? Object.fromEntries(Object.entries(values).filter(([key, value]) => value !== task[key]))
+      ? Object.fromEntries(Object.entries(values).filter(([key, value]) =>
+        value !== (key === 'status' ? isTaskCompleted(task.status) : task[key])))
       : values;
     saving.current = true;
     setBusy(true);
@@ -118,7 +119,7 @@ export function TaskForm({ task, onSave, onCancel, tags = [], directory, user, a
       <div className="task-form-fields">
         <label>Приоритет<input name="priority" type="number" min="0" max="10" defaultValue={task?.priority ?? 5} required /></label>
 
-        <label>Статус<select name="status" defaultValue={task?.status || 'planned'}>{Object.entries(statuses).map(([key,title]) => <option key={key} value={key}>{title}</option>)}</select></label>
+        <label>Статус<select name="status" defaultValue={String(isTaskCompleted(task?.status))}>{Object.entries(statuses).map(([key,title]) => <option key={key} value={key}>{title}</option>)}</select></label>
       </div>
       <div className="deadline-fields"><span className="field-caption">Срок выполнения <HelpTip text="Можно оставить пустым. Если указана только дата, срок устанавливается на 23:59."/></span><div className="deadline-inputs"><label>Дата<input name="deadlineDate" type="date" onChange={e=>{if(!e.target.value)e.currentTarget.form.elements.deadlineTime.value='';}} defaultValue={localDateTime(task?.deadline).slice(0,10)} /></label><label>Время<input name="deadlineTime" type="time" step="60" defaultValue={localDateTime(task?.deadline).slice(11,16)} /></label><button type="button" className="secondary clear-deadline" onClick={e=>{const form=e.currentTarget.form;form.elements.deadlineDate.value='';form.elements.deadlineTime.value='';}}>Очистить</button></div></div>
       <div className="duration-field"><span className="duration-label">Длительность <HelpTip text="Оценка времени выполнения. При одинаковых приоритете и сроке сервер рекомендует сначала более короткую задачу."/></span><div className="duration-inputs"><label>Часы<input name="durationHours" type="number" min="0" max="35791394" step="1" placeholder="0" defaultValue={task?.estimatedDurationMinutes ? Math.floor(task.estimatedDurationMinutes / 60) : ''}/></label><label>Минуты<input name="durationMinutes" type="number" min="0" max="59" step="1" placeholder="0" defaultValue={task?.estimatedDurationMinutes ? task.estimatedDurationMinutes % 60 : ''}/></label></div></div>

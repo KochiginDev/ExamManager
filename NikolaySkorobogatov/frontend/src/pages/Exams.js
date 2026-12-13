@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../api/client';
 import { ConfirmDialog } from '../components/common';
 import { daysUntilExam, examDateLabel } from '../utils/preparation';
+import { isTaskCompleted } from '../utils/taskFields';
 
 export function Exams({ exams, tasks, tasksReady, today, onOpenTask, onReload }) {
   const [editing, setEditing] = useState(null);
@@ -38,7 +39,7 @@ export function Exams({ exams, tasks, tasksReady, today, onOpenTask, onReload })
     {ordered.length > 0 && <ul className="exam-list">
       {ordered.map(exam => {
         const linked = exam.taskIds.map(id => byId.get(id)).filter(Boolean);
-        const completed = linked.filter(task => task.status === 'completed').length;
+        const completed = linked.filter(task => isTaskCompleted(task.status)).length;
         const count = exam.taskIds.length;
         return <li className="box stack" key={exam.id}>
           <div className="row heading"><h2>{exam.name}</h2><span className="task-role">{daysUntilExam(exam.date, today)}</span></div>

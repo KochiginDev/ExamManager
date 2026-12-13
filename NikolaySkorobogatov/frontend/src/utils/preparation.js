@@ -1,3 +1,5 @@
+import { isTaskCompleted } from './taskFields';
+
 const shortDay = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
 const calendarDay = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
 const clock = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' });
@@ -42,10 +44,10 @@ export function daysUntilExam(value, today) {
 export function preparationTasks(tasks, recommended, today) {
   const rank = new Map(recommended.map((task, index) => [task.id, index]));
   const statuses = new Map(tasks.map(task => [task.id, task.status]));
-  const active = tasks.filter(task => task.status !== 'completed').map(task => ({
+  const active = tasks.filter(task => !isTaskCompleted(task.status)).map(task => ({
     task,
     day: deadlineDay(task.deadline),
-    blockers: (task.dependencies || []).filter(dep => (statuses.get(dep.id) ?? dep.status) !== 'completed'),
+    blockers: (task.dependencies || []).filter(dep => !isTaskCompleted(statuses.get(dep.id) ?? dep.status)),
   }));
   active.sort((a, b) => {
     const priority = (rank.get(a.task.id) ?? rank.size) - (rank.get(b.task.id) ?? rank.size);

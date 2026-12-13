@@ -1,14 +1,24 @@
 import { useEffect, useState } from 'react';
 import { api, fetchTaskList } from '../api/client';
+import { StudyPlanner, StudyWeek } from '../components/StudySchedule';
 import { TaskStatus } from '../components/TaskStatus';
-import { dateKey, deadlineDay, examDateLabel, preparationTasks, timeLabel, weekDays } from '../utils/preparation';
+import { dateKey, examDateLabel, preparationTasks, timeLabel, weekDays } from '../utils/preparation';
+import { readStudyPlan, studyPlanKey } from '../utils/studySchedule';
 import { Exams } from './Exams';
 
-export function Preparation({ tab, tasks, tasksReady, tasksError, dataRevision, weekOffset, onWeekChange,
+const emptyExams = [];
+
+export function Preparation({ tab, tasks, tasksReady, tasksError, dataRevision, userId, weekOffset, onWeekChange,
   onOpenTask, onTabChange, onReloadTasks }) {
   const today = dateKey(new Date());
   const [exams, setExams] = useState({ items: null, error: '', unavailable: false });
   const [examRevision, setExamRevision] = useState(0);
+  const [studyPlan, setStudyPlan] = useState(() => readStudyPlan(userId));
+
+  function saveStudyPlan(plan) {
+    localStorage.setItem(studyPlanKey(userId), JSON.stringify(plan));
+    setStudyPlan(plan);
+  }
   function reloadExams() {
     setExams({ items: null, error: '', unavailable: false });
     setExamRevision(value => value + 1);
@@ -38,15 +48,36 @@ export function Preparation({ tab, tasks, tasksReady, tasksError, dataRevision, 
     </div>}
     {tab === 'exams' && <Exams exams={exams} tasks={tasks} tasksReady={tasksReady && !tasksError}
       today={today} onOpenTask={onOpenTask} onReload={reloadExams} />}
-    {tab === 'today' && <Today tasks={tasks} tasksReady={tasksReady && !tasksError} tasksLoading={!tasksReady && !tasksError} exams={exams.items || []}
-      today={today} dataRevision={dataRevision} onOpenTask={onOpenTask} onTabChange={onTabChange} />}
+    {tab === 'today' && <>
+      <TodayHeader today={today} exams={exams.items || emptyExams} onOpenExams={() => onTabChange('exams')} />
+      {exams.error && <div className="panel row">
+        <p role="alert">Не удалось загрузить экзамены для расчёта расписания.</p>
+        <button type="button" className="secondary" onClick={reloadExams}>Повторить загрузку</button>
+      </div>}
+      {exams.unavailable && <p className="schedule-message">Сервер пока не отдаёт экзамены. План будет рассчитан по срокам задач.</p>}
+      <StudyPlanner tasks={tasks} exams={exams.items || emptyExams} ready={tasksReady && !tasksError && Boolean(exams.items || exams.unavailable)}
+        today={today} saved={studyPlan} onSave={saveStudyPlan} onOpenTask={onOpenTask} onOpenCalendar={() => onTabChange('calendar')} />
+      <Today tasks={tasks} tasksReady={tasksReady && !tasksError} tasksLoading={!tasksReady && !tasksError}
+        today={today} dataRevision={dataRevision} onOpenTask={onOpenTask} onTabChange={onTabChange} />
+    </>}
     {tab === 'calendar' && <Calendar tasks={tasks} tasksLoading={!tasksReady && !tasksError} exams={exams}
       weekOffset={weekOffset} onWeekChange={onWeekChange} today={today} onOpenTask={onOpenTask}
-      onTabChange={onTabChange} onReloadExams={reloadExams} />}
+      onTabChange={onTabChange} onReloadExams={reloadExams} studyPlan={studyPlan} />}
   </div>;
 }
 
-function Today({ tasks, tasksReady, tasksLoading, exams, today, dataRevision, onOpenTask, onTabChange }) {
+function TodayHeader({ today, exams, onOpenExams }) {
+  const nextExam = exams.filter(exam => exam.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  return <header className="row heading preparation-hero">
+    <div><p className="preparation-date">{examDateLabel(today)}</p><h1>План на сегодня</h1></div>
+    {nextExam && <button type="button" className="next-exam" onClick={onOpenExams}>
+      <small>Ближайший экзамен · {examDateLabel(nextExam.date)}</small>
+      <strong>{nextExam.name}</strong>
+    </button>}
+  </header>;
+}
+
+function Today({ tasks, tasksReady, tasksLoading, today, dataRevision, onOpenTask, onTabChange }) {
   const [recommendations, setRecommendations] = useState({ items: null, error: '' });
   const [revision, setRevision] = useState(0);
   useEffect(() => {
@@ -61,13 +92,8 @@ function Today({ tasks, tasksReady, tasksLoading, exams, today, dataRevision, on
   }, [revision, dataRevision]);
 
   const groups = preparationTasks(tasks, recommendations.items || [], today);
-  const nextExam = exams.filter(exam => exam.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
   return <section className="panel stack">
-    <header><p className="preparation-date">{examDateLabel(today)}</p><h1>План на сегодня</h1></header>
-    {nextExam && <div className="box row heading">
-      <p>Ближайший экзамен <b>{nextExam.name}</b> · {examDateLabel(nextExam.date)}</p>
-      <button type="button" className="secondary" onClick={() => onTabChange('exams')}>К экзаменам</button>
-    </div>}
+    <h2>Задачи подготовки</h2>
     {recommendations.error && <div className="row">
       <p role="alert">Рекомендуемый порядок недоступен. Задачи показаны по сроку.</p>
       <button type="button" className="secondary" onClick={() => setRevision(value => value + 1)}>Повторить</button>
@@ -87,7 +113,7 @@ function Today({ tasks, tasksReady, tasksLoading, exams, today, dataRevision, on
 
 function DayTaskGroup({ title, items, empty, onOpenTask }) {
   return <section className="stack preparation-group">
-    <h2>{title}</h2>
+    <h3>{title}</h3>
     {items.length === 0 ? <p>{empty}</p> : <ul className="preparation-list">
       {items.map(({ task, day, blockers }) => <li key={task.id}>
         <div className="row heading">
@@ -101,11 +127,8 @@ function DayTaskGroup({ title, items, empty, onOpenTask }) {
   </section>;
 }
 
-function Calendar({ tasks, tasksLoading, exams, today, weekOffset, onWeekChange, onOpenTask, onTabChange, onReloadExams }) {
+function Calendar({ tasks, tasksLoading, exams, today, weekOffset, onWeekChange, onOpenTask, onTabChange, onReloadExams, studyPlan }) {
   const week = weekDays(weekOffset);
-  const events = new Map(week.map(day => [day.key, []]));
-  for (const task of tasks) events.get(deadlineDay(task.deadline))?.push({ task });
-  for (const exam of exams.items || []) events.get(exam.date)?.push({ exam });
 
   return <section className="panel stack">
     <header className="row heading">
@@ -119,25 +142,11 @@ function Calendar({ tasks, tasksLoading, exams, today, weekOffset, onWeekChange,
     {exams.error && <div className="row"><p role="alert">Не удалось загрузить даты экзаменов.</p>
       <button type="button" className="secondary" onClick={onReloadExams}>Повторить</button></div>}
     {tasksLoading && <p role="status">Загружаю сроки задач…</p>}
-    <ol className="calendar-week">
-      {week.map(day => {
-        const entries = events.get(day.key).sort((a, b) => {
-          if (a.exam || b.exam) return Number(Boolean(b.exam)) - Number(Boolean(a.exam));
-          return Date.parse(a.task.deadline) - Date.parse(b.task.deadline);
-        });
-        return <li className="calendar-day" key={day.key} aria-current={day.key === today ? 'date' : undefined}>
-          <h2><time dateTime={day.key}>{day.title}</time></h2>
-          {entries.length === 0 ? <small>Нет событий</small> : <ul className="calendar-events">
-            {entries.map(({ task, exam }) => task
-              ? <li key={'task-' + task.id}><button type="button" className="secondary calendar-event" onClick={() => onOpenTask(task.id)}>
-                <span>{task.name}</span><small>{timeLabel(task.deadline)}{task.status === 'completed' ? ' · выполнена' : ''}</small>
-              </button></li>
-              : <li key={'exam-' + exam.id}><button type="button" className="calendar-event" onClick={() => onTabChange('exams')}>
-                <span>{exam.name}</span><small>Экзамен</small>
-              </button></li>)}
-          </ul>}
-        </li>;
-      })}
-    </ol>
+    {!studyPlan && <div className="row">
+      <p>Добавьте расписание, чтобы увидеть занятия между сроками и экзаменами.</p>
+      <button type="button" className="secondary" onClick={() => onTabChange('today')}>Составить расписание</button>
+    </div>}
+    <StudyWeek week={week} today={today} tasks={tasks} exams={exams.items || emptyExams}
+      sessions={studyPlan?.sessions || []} showDeadlines onOpenTask={onOpenTask} onOpenExams={() => onTabChange('exams')} />
   </section>;
 }

@@ -7,7 +7,7 @@ import { TaskStatus } from '../components/TaskStatus';
 import { AlgorithmComparison } from '../components/admin/AlgorithmComparison';
 import { ExecutionTime, HelpTip } from '../components/common';
 import { recommendedPath, topPriorityPath } from '../utils/routes';
-import { algorithms } from '../utils/taskFields';
+import { algorithms, isTaskCompleted } from '../utils/taskFields';
 
 /** Управляет рекомендациями, Top-N и личной статистикой. */
 export function Insights({ tab, adminUserId, allTasks, listReady, listError, dataRevision, onReloadList }) {
@@ -19,7 +19,7 @@ export function Insights({ tab, adminUserId, allTasks, listReady, listError, dat
   const [mode, setMode] = useState('all');
   const [search, setSearch] = useState('');
   const [revision, setRevision] = useState(0);
-  const activeTasks = allTasks.filter(task => task.status !== 'completed');
+  const activeTasks = allTasks.filter(task => !isTaskCompleted(task.status));
   const activeIds = new Set(activeTasks.map(task => task.id));
   const draft = selected.filter(id => activeIds.has(id));
   const matching = activeTasks.filter(task => task.name.toLocaleLowerCase('ru').includes(search.trim().toLocaleLowerCase('ru')));
@@ -40,7 +40,7 @@ export function Insights({ tab, adminUserId, allTasks, listReady, listError, dat
     // Обходит зависимости с множеством уже посещённых вершин.
     function visit(item){for(const dep of item.dependencies||[]){
       if(seen.has(dep.id))continue;seen.add(dep.id);
-      const full=taskMap.get(dep.id)||dep;if(full.status==='completed')continue;
+      const full=taskMap.get(dep.id)||dep;if(isTaskCompleted(full.status))continue;
       if(!included.has(dep.id))missing.set(dep.id,full);
       if(taskMap.has(dep.id))visit(full);
     }} visit(task);return [...missing.values()];

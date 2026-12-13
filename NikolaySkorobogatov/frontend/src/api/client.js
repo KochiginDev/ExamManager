@@ -1,5 +1,7 @@
 
 
+import { isTaskCompleted } from '../utils/taskFields';
+
 // Серверные запросы, маршруты и вспомогательные функции задач.
 // Запросы идут через локальный прокси. Cookie позволяет серверу узнать пользователя.
 /** Отправляет HTTP-запрос через прокси, обрабатывает JSON и ошибки сессии. */
@@ -29,7 +31,11 @@ export async function api(path, method = 'GET', data, signal) {
   }
   if (!response.ok || (raw && !json)) {
     const fields = Object.values(result?.fieldErrors || {}).join(' ');
-    const error = new Error(fields || result?.message || 'Проверь, запущен ли сервер на порту 8080.');
+    const detail = typeof result?.detail === 'string' ? result.detail
+      : Array.isArray(result?.detail) ? result.detail.map(item => item.msg).filter(Boolean).join(' ') : '';
+    const routingError = response.status === 404 && path === '/auth/me'
+      ? 'Сервер пока не поддерживает вход. Доступен демонстрационный план.' : '';
+    const error = new Error(fields || result?.message || routingError || detail || 'Проверь, запущен ли сервер на порту 8080.');
     error.status = response.status;
     error.code = result?.error;
     if (response.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event('session-expired'));
@@ -54,12 +60,19 @@ export async function fetchTaskList(path, signal) {
 /** Формирует полный объект для PUT, сохраняя неизменённые поля. */
 export function taskUpdatePayload(current, changes = {}) {
   const task = {...current, ...changes};
+  // Сохраняем формат ответа сервера и исходное значение при обновлении других полей.
+  const completed = isTaskCompleted(task.status);
+  const status = typeof current.status === 'boolean' ? completed
+    : completed === isTaskCompleted(current.status) ? current.status
+      : completed ? 'completed' : 'planned';
   return {name:task.name, description:task.description ?? null, priority:task.priority,
-    status:task.status, deadline:task.deadline ?? null, estimatedDurationMinutes:task.estimatedDurationMinutes ?? null};
+    status, deadline:task.deadline ?? null, estimatedDurationMinutes:task.estimatedDurationMinutes ?? null};
 }
 
 /** Читает актуальное состояние задачи и отправляет полное обновление. */
 export async function updateTask(id, changes, base = '/tasks') {
   const current = await api(base + '/' + id);
-  await api(base + '/' + id, 'PUT', taskUpdatePayload(current, changes));
+  const payload = taskUpdatePayload(current, changes);
+  await api(base + '/' + id, 'PUT', payload);
+  return payload.status;
 }

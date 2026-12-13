@@ -1,30 +1,30 @@
 /* Замеры только в административном интерфейсе. */
-.admin-measurements { border-top: 1px solid #ead5e1; padding-top: 12px; }
+.admin-measurements { border-top: 1px solid #d9e4dc; padding-top: 12px; }
 .task-search-info:has(.execution-time) { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
 .admin-comparison { padding: 10px 0; }
 .admin-comparison-scroll { overflow-x:auto; }
 .admin-comparison-table { width:100%; border-collapse:collapse; font-size: .9rem; font-variant-numeric:tabular-nums; }
-.admin-comparison-table th,.admin-comparison-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #ead5e1; }
-.admin-comparison-table th { background:#fbf5f9; color:#652143; }
+.admin-comparison-table th,.admin-comparison-table td { text-align:left; padding:9px 10px; border-bottom:1px solid #d9e4dc; }
+.admin-comparison-table th { background:#f8faf5; color:#234c40; }
 .admin-comparison-table th:last-child,.admin-comparison-table td:last-child { text-align:right; }
 
 /* Панель измерений администратора (личные и общие задачи). */
 .admin-timing-panel .task-tools-grid.task-tools-controls {grid-template-columns: minmax(0,1.35fr) minmax(0,1fr);}
 .admin-timing-panel .task-tool {display:flex;flex-direction:column;gap:12px;min-width:0;}
 .admin-timing-panel .task-tool label {margin:0;}
-.admin-sort-time {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid #e7c7d8;border-radius:10px;background:#f7eaf1;color:#652143;font-size:.86rem;}
+.admin-sort-time {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid #cfe0d3;border-radius:10px;background:#e9f1e8;color:#234c40;font-size:.86rem;}
 .admin-sort-time strong {font-variant-numeric:tabular-nums;white-space:nowrap;}
-.admin-insight-controls {padding:16px;border:1px solid #ead5e1;border-radius:12px;background:#fffafd;gap:12px;align-items:flex-end;}
-.admin-comparison {padding:14px;border:1px solid #ead5e1;border-radius:12px;background:#fffafd;gap:12px;}
-.admin-comparison .heading>strong {color:#652143;font-size:1rem;}
+.admin-insight-controls {padding:16px;border:1px solid #d9e4dc;border-radius:12px;background:#fbfcf8;gap:12px;align-items:flex-end;}
+.admin-comparison {padding:14px;border:1px solid #d9e4dc;border-radius:12px;background:#fbfcf8;gap:12px;}
+.admin-comparison .heading>strong {color:#234c40;font-size:1rem;}
 .admin-comparison .heading .row {gap:8px;}
 .comparison-value {display:grid;grid-template-columns:minmax(5ch,auto) minmax(36px,90px);gap:10px;align-items:center;justify-content:end;}
-.comparison-track {height:7px;display:block;background:#f0dce8;border-radius:20px;overflow:hidden;}
-.comparison-track>span {display:block;height:100%;background:#851f56;border-radius:20px;}
+.comparison-track {height:7px;display:block;background:#dce8df;border-radius:20px;overflow:hidden;}
+.comparison-track>span {display:block;height:100%;background:#184c3d;border-radius:20px;}
 @media(max-width:650px){.admin-timing-panel .task-tools-grid.task-tools-controls {grid-template-columns:1fr;}.comparison-value{grid-template-columns:1fr;}}
 
 /* Administrator-only comparison mode, visually distinct from individual algorithms. */
-select.compare-mode-select option, select:has(.compare-mode-option) option { color: #352631; background: #ffffff; font-weight: 400; }
+select.compare-mode-select option, select:has(.compare-mode-option) option { color: #123e33; background: #ffffff; font-weight: 400; }
 select.compare-mode-select option.compare-mode-option, select:has(.compare-mode-option) option.compare-mode-option { color: #155e75; background: #e4f3f8; font-weight: 700; }
 select.compare-mode-select { color: #155e75; background-color: #e4f3f8; border-color: #78a8b8; font-weight: 700; }
 
@@ -37,7 +37,7 @@ select.compare-mode-select { color: #155e75; background-color: #e4f3f8; border-c
 .task-tools button.task-controls-toggle {min-height:38px;padding:6px 11px;}
 .task-tools .task-tools-grid.task-tools-controls {
   display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:0;
-  padding:10px 12px;border:1px solid #efcede;border-radius:12px;background:#fffafd;
+  padding:10px 12px;border:1px solid #d9e5db;border-radius:12px;background:#fbfcf8;
 }
 .task-tools .task-tools-controls .task-tool {
   display:grid;grid-template-columns:104px repeat(3,minmax(0,1fr));
@@ -46,7 +46,7 @@ select.compare-mode-select { color: #155e75; background-color: #e4f3f8; border-c
 }
 .task-tools .task-tools-controls .task-tool:first-child {
   grid-template-columns:104px minmax(0,1fr);align-items:start;
-  padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid #efdfeb;
+  padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid #dde7df;
 }
 .task-tools .task-tools-controls .task-tool h2 {font-size:.9rem;align-self:start;padding-top:2px;line-height:1.35;}
 .task-tools .task-tools-controls .task-filter-grid {grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 9px;}
@@ -110,9 +110,9 @@ select.compare-mode-select { color: #155e75; background-color: #e4f3f8; border-c
 .ranking-title-deadline {align-items:center;gap:4px 12px;}
 .ranking-name-toggle {display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;}
 .ranking-name-toggle .task-name {margin:0;min-width:0;overflow-wrap:anywhere;font-size:1.1rem;}
-button.ranking-description-toggle {display:inline-grid;place-items:center;flex:0 0 27px;width:27px;height:27px;min-height:27px;padding:0;border:1px solid transparent;border-radius:7px;background:transparent;color:#652143;}
+button.ranking-description-toggle {display:inline-grid;place-items:center;flex:0 0 27px;width:27px;height:27px;min-height:27px;padding:0;border:1px solid transparent;border-radius:7px;background:transparent;color:#234c40;}
 button.ranking-description-toggle svg {width:17px;height:17px;}
-button.ranking-description-toggle:hover,button.ranking-description-toggle[aria-expanded="true"] {background:#f7eaf1;border-color:#e4c8d8;}
-button.ranking-description-toggle:focus-visible {outline:2px solid #851f56;outline-offset:2px;}
+button.ranking-description-toggle:hover,button.ranking-description-toggle[aria-expanded="true"] {background:#e9f1e8;border-color:#cadacf;}
+button.ranking-description-toggle:focus-visible {outline:2px solid #184c3d;outline-offset:2px;}
 .ranking-excluded-heading {flex-wrap:nowrap;align-items:center;}
 .ranking-reading .task-description {margin-top:2px;}

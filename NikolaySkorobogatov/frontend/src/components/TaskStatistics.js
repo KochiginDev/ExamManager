@@ -1,5 +1,3 @@
-import { statuses } from '../utils/taskFields';
-
 /** Цвета шкалы распределения задач по приоритетам. */
 export const priorityColors = ['#475569','#0369a1','#087f8c','#0c7665','#3f7627','#697b14','#967013','#ad5d16','#b84026','#ad2844','#7d204f'];
 
@@ -9,8 +7,8 @@ export function TaskStatistics({ data }) {
   const total = distribution.reduce((sum,item) => sum + item.count,0);
   return <>
     <dl className="statistics-summary"><div><dt>Всего задач</dt><dd>{data.total}</dd></div>
-      {Object.entries(statuses).map(([status,title]) => <div key={status} className={'task-status-' + status}><dt>{title}</dt><dd>{data[status]}</dd></div>)}
-      <div><dt>Не выполнено</dt><dd>{data.started + data.planned}</dd></div>
+      <div className="task-status-true"><dt>Выполнено</dt><dd>{data.completed}</dd></div>
+      <div className="task-status-false"><dt>Не выполнено</dt><dd>{data.total - data.completed}</dd></div>
     </dl>
     <section className="priority-distribution stack" aria-labelledby="distribution-heading"><h2 id="distribution-heading">Распределение по приоритетам</h2>
       {total ? <><div className="priority-bar" role="group" aria-label="Распределение по приоритетам">{distribution.map(({priority,count}) => {
