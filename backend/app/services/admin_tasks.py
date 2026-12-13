@@ -80,26 +80,3 @@ def remove_task(db, task_id):
         WHERE parent.task_id = %s ON CONFLICT DO NOTHING
     """, (task_id,))
     db.execute("DELETE FROM tasks WHERE id = %s", (task_id,))
-
-
-def contains(text, pattern):
-    """Поиск КМП. После несовпадения не начинаем просмотр текста заново."""
-    if not pattern:
-        return True
-    prefix = [0] * len(pattern)
-    j = 0
-    for i in range(1, len(pattern)):
-        while j and pattern[i] != pattern[j]:
-            j = prefix[j - 1]
-        if pattern[i] == pattern[j]:
-            j += 1
-        prefix[i] = j
-    j = 0
-    for char in text:
-        while j and char != pattern[j]:
-            j = prefix[j - 1]
-        if char == pattern[j]:
-            j += 1
-        if j == len(pattern):
-            return True
-    return False

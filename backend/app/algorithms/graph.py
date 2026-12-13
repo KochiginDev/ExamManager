@@ -6,10 +6,12 @@ class TaskDependencyCycleError(Exception):
 # пара (task_id, dependency_task_id) означает: сначала dependency_task_id, потом task_id
 def build_adjacency_list(edges: list[tuple[int, int]]) -> dict[int, list[int]]:
     adj = {}
+    seen = set()
     for task_id, dep_id in edges:
         adj.setdefault(dep_id, [])
         adj.setdefault(task_id, [])
-        if task_id not in adj[dep_id]:
+        if (task_id, dep_id) not in seen:
+            seen.add((task_id, dep_id))
             adj[dep_id].append(task_id)
     return adj
 
@@ -36,7 +38,7 @@ def has_path_dfs(adj: dict[int, list[int]], start: int, target: int) -> bool:
 
 # проверяет, можно ли добавить зависимость: task_id будет зависеть от dependency_task_id
 def can_add_dependency(edges: list[tuple[int, int]], task_id: int, dependency_task_id: int) -> bool:
-    if task_id == dependency_task_id:
+    if task_id == dependency_task_id or (task_id, dependency_task_id) in edges:
         return False
     adj = build_adjacency_list(edges)
     # если из task_id уже можно дойти до dependency_task_id, новое ребро замкнёт цикл

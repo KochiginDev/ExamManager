@@ -7,6 +7,8 @@ from pathlib import Path
 
 from lxml import etree
 
+from app.algorithms.graph import has_cycle
+
 FIELDS = ["name", "description", "priority", "deadline", "estimatedDurationMinutes"]
 LINKS = {"taskKey", "dependencyKeys"}
 SCHEMA = Path(__file__).parents[1] / "import" / "tasks.xsd"
@@ -121,25 +123,9 @@ def check_links(rows):
             seen.add(key.strip())
         row["dependencyKeys"] = seen
 
-    # Обход в глубину со стеком, чтобы длинная цепочка не переполнила память вызовов.
-    done = set()
-    path = set()
-    for start in keys:
-        stack = [(start, False)]
-        while stack:
-            key, leaving = stack.pop()
-            if key in done:
-                continue
-            if leaving:
-                path.remove(key)
-                done.add(key)
-            elif key in path:
-                raise ValueError(f"{keys[key]['place']}: цикл зависимостей")
-            else:
-                path.add(key)
-                stack.append((key, True))
-                for other in keys[key]["dependencyKeys"]:
-                    stack.append((other, False))
+    edges = [(row["taskKey"], key) for row in rows for key in row["dependencyKeys"]]
+    if has_cycle(edges):
+        raise ValueError("В файле есть цикл зависимостей")
 
 
 def parse_file(content, extension, owner):
