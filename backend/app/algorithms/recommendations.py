@@ -66,7 +66,7 @@ def get_recommended_tasks(
                     deps_map[tid].add(dep_id)
 
     # учитываем только незавершённые задачи из выбранного набора
-    active_ids = {tid for tid in target_ids if _get(by_id[tid], "status") != "completed"}
+    active_ids = {tid for tid in target_ids if _get(by_id[tid], "status") not in ("completed", True)}
     if not active_ids:
         return []
 
@@ -86,7 +86,7 @@ def get_recommended_tasks(
     blocked = set()
     for tid in active_ids:
         for dep_id in deps_map.get(tid, set()):
-            if dep_id not in active_ids and dep_status.get(dep_id) != "completed":
+            if dep_id not in active_ids and dep_status.get(dep_id) not in ("completed", True):
                 blocked.add(tid)
                 break
 
