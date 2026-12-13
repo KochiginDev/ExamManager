@@ -1,0 +1,34 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="fields">
+    <xs:sequence>
+      <xs:element name="name">
+        <xs:simpleType><xs:restriction base="xs:string">
+          <xs:minLength value="1"/>
+          <xs:maxLength value="255"/>
+        </xs:restriction></xs:simpleType>
+      </xs:element>
+      <xs:element name="description">
+        <xs:simpleType><xs:restriction base="xs:string">
+          <xs:maxLength value="5000"/>
+        </xs:restriction></xs:simpleType>
+      </xs:element>
+      <xs:element name="priority">
+        <xs:simpleType><xs:restriction base="xs:int">
+          <xs:minInclusive value="0"/>
+          <xs:maxInclusive value="10"/>
+        </xs:restriction></xs:simpleType>
+      </xs:element>
+      <xs:element name="deadline" type="xs:dateTime" minOccurs="0"/>
+      <xs:element name="estimatedDurationMinutes" type="positive" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="positive">
+    <xs:restriction base="xs:int"><xs:minInclusive value="1"/></xs:restriction>
+  </xs:simpleType>
+  <xs:element name="task" type="fields"/>
+  <xs:element name="adminTask">
+    <xs:complexType><xs:complexContent><xs:extension base="fields">
+      <xs:sequence><xs:element name="ownerUserId" type="positive"/></xs:sequence>
+    </xs:extension></xs:complexContent></xs:complexType>
+  </xs:element>
+</xs:schema>

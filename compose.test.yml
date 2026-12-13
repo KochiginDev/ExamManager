@@ -1,0 +1,29 @@
+services:
+  test-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: exam_test
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: local_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./backend/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "student", "-d", "exam_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+  tests:
+    build: ./backend
+    depends_on:
+      test-db:
+        condition: service_healthy
+    environment:
+      PGHOST: test-db
+      PGUSER: student
+      PGDATABASE: exam_test
+      PGPASSWORD: local_test
+    volumes:
+      - ./NikolaySkorobogatov/frontend/manual-test-data:/backend/samples:ro
+    command: python -m pytest -q
