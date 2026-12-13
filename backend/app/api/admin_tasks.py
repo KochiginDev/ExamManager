@@ -5,8 +5,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, field_validator
 
 from app.services.access import admin, database
-from app.services.admin_tasks import contains, load_tasks, remove_task, summary, task_details
-from app.services.comparison import sorts, top
+from app.services.admin_tasks import load_tasks, remove_task, summary, task_details
+from app.algorithms.searching import filter_tasks
+from app.algorithms.sorting import sort_tasks
+from app.services.comparison import top
 from app.services.task_import import add_task
 
 router = APIRouter(prefix="/admin/tasks", tags=["Задачи администратора"], dependencies=[Depends(admin)])
@@ -72,39 +74,16 @@ def tasks(account=Depends(admin), db=Depends(database),
     tags = parse_ids(tagIds)
     if "\x00" in query:
         raise HTTPException(400, "Проверьте строку поиска")
-    result = []
-    for task in load_tasks(db):
-        if users and not any(m["userId"] in users for m in task["members"]):
-            continue
-        if tags and not any(t["id"] in tags for t in task["tags"]):
-            continue
-        if status and task["status"] != status:
-            continue
-        if priority is not None and task["priority"] != priority:
-            continue
-        date = task["deadline"]
-        if deadlineFrom and (not date or date < deadlineFrom):
-            continue
-        if deadlineTo and (not date or date > deadlineTo):
-            continue
-        if query.strip() and not contains(task["name"].casefold(), query.casefold()):
-            continue
-        result.append(summary(task, account["id"]))
-
+    tasks = load_tasks(db)
+    if users:
+        tasks = [t for t in tasks if any(m["userId"] in users for m in t["members"])]
+    tasks = filter_tasks(tasks, status, priority, deadlineFrom, deadlineTo, tags, query)
     elapsed = None
     if sortBy:
-        keys = []
-        for i, task in enumerate(result):
-            value = task[sortBy.lower()]
-            if sortBy == "NAME":
-                value = value.casefold()
-            keys.append((value is None, value, i))
         start = perf_counter()
-        keys = sorts[algorithm](keys)
-        if direction == "DESC":
-            keys.reverse()
+        tasks = sort_tasks(tasks, sortBy, direction, algorithm)
         elapsed = (perf_counter() - start) * 1000
-        result = [result[i] for missing, value, i in keys]
+    result = [summary(task, account["id"]) for task in tasks]
     return {"result": result, "executionTimeMs": elapsed}
 
 
@@ -113,17 +92,11 @@ def best(account=Depends(admin), db=Depends(database),
          userId: int | None = Query(None, gt=0), n: int = Query(5, gt=0),
          algorithm: Literal["BST", "MERGE", "QUICK", "INSERTION"] = "BST"):
     target = userId or account["id"]
-    tasks_by_id = {}
-    keys = []
-    for task in load_tasks(db):
-        if any(m["userId"] == target for m in task["members"]):
-            tasks_by_id[task["id"]] = task
-            date = task["deadline"]
-            keys.append((-task["priority"], date is None, date, task["id"]))
+    tasks = load_tasks(db, user_id=target)
     start = perf_counter()
-    chosen = top(keys, n, algorithm)
+    chosen = top(tasks, n, algorithm)
     elapsed = (perf_counter() - start) * 1000
-    result = [summary(tasks_by_id[key[-1]], account["id"]) for key in chosen]
+    result = [summary(task, account["id"]) for task in chosen]
     return {"result": result, "executionTimeMs": elapsed}
 
 
