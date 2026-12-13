@@ -1,16 +1,20 @@
 from fastapi import HTTPException
 
 
-def load_tasks(db, task_id=None):
+def load_tasks(db, task_id=None, user_id=None):
     sql = """
         SELECT id, name, description, priority, status, deadline,
                estimated_duration_minutes AS "estimatedDurationMinutes", created_at AS "createdAt"
         FROM tasks
     """
-    if task_id is None:
-        rows = db.execute(sql).fetchall()
-    else:
+    if task_id is not None:
         rows = db.execute(sql + " WHERE id = %s", (task_id,)).fetchall()
+    elif user_id is not None:
+        # Только задачи, где пользователь участник с любой ролью.
+        rows = db.execute(sql + " WHERE id IN (SELECT task_id FROM task_members WHERE user_id = %s) ORDER BY id",
+                          (user_id,)).fetchall()
+    else:
+        rows = db.execute(sql + " ORDER BY id").fetchall()
     tasks = {}
     for task in rows:
         task["members"] = []
