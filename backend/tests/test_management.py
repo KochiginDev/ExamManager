@@ -95,7 +95,7 @@ def test_admin_import(admin, db):
     assert admin.delete("/admin/users/1").status_code == 409
     assert admin.get("/admin/tasks/top-priority").json()["result"][0]["priority"] == 9
     assert admin.get("/admin/tasks/1").json()["dependencies"][0]["id"] == 2
-    update = {"name": "A", "priority": 2, "status": "completed"}
+    update = {"name": "A", "priority": 2, "status": True}
     assert admin.put("/admin/tasks/1", json=update).status_code == 409
     assert admin.delete("/admin/tasks/2").status_code == 204
     assert admin.get("/admin/tasks/1").json()["dependencies"][0]["id"] == 3
@@ -111,9 +111,9 @@ def test_task_and_tags(admin, db):
     assert admin.get("/admin/tags").json()[0]["ownerUsername"] == "student"
     assert admin.get("/admin/tasks?tagIds=1&userIds=1,3&priority=0").json()["result"][0]["id"] == 1
     assert admin.get("/admin/tasks?userIds=3").json()["result"] == []
-    change = {"name": "Итог", "priority": 10, "status": "completed"}
+    change = {"name": "Итог", "priority": 10, "status": True}
     assert admin.put("/admin/tasks/1", json=change).status_code == 204
-    assert admin.get("/admin/tasks/1").json()["status"] == "completed"
+    assert admin.get("/admin/tasks/1").json()["status"] is True
 
 
 def test_comparison(admin):

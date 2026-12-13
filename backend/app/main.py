@@ -46,8 +46,6 @@ async def error(request, exc):
     code = getattr(exc, "code", None) or codes.get(exc.status_code, "ERROR")
     if exc.status_code == 400 and request.url.path.endswith("/import"):
         code = "IMPORT_VALIDATION_ERROR"
-    if exc.status_code == 409 and request.url.path.startswith("/admin/tasks/"):
-        code = "TASK_COMPLETION_BLOCKED"
     if exc.status_code == 404 and exc.detail == "Пользователь не найден":
         code = "USER_NOT_FOUND"
     body = {"status": exc.status_code, "error": code, "message": exc.detail, **getattr(exc, "extra", {})}

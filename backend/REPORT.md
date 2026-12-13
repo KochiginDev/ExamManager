@@ -33,7 +33,7 @@ React → /api → прокси → FastAPI → psycopg → PostgreSQL 17
 | api/import_tasks.py, services/task_import.py | Чтение файла, проверка строк, сохранение |
 | import/tasks.xsd | Общие ограничения полей для обоих форматов |
 | api/admin.py | Аккаунты, роли, каталог тегов и настройки |
-| api/admin_tasks.py, services/admin_tasks.py | Задачи, фильтры, поиск подстроки и связи |
+| api/admin_tasks.py, services/admin_tasks.py | Задачи, фильтры, поиск по подстроке и словам, связи |
 | api/statistics.py, services/statistics.py | Подсчёт задач по статусу и приоритету |
 | api/auth.py, api/tasks.py, api/tags.py, api/exams.py | Вход, личные задачи, теги и экзамены |
 | algorithms/searching.py | Поиск подстроки КМП, фильтры, линейный и бинарный поиск слова |
@@ -46,7 +46,7 @@ React → /api → прокси → FastAPI → psycopg → PostgreSQL 17
 
 ## 4. Тестирование
 
-Проверка 13 декабря 2026 года. В отдельном PostgreSQL 17 прошли 47 автоматических тестов. Команды запуска и сценарий для команды приведены в CHECK.md.
+Проверка 13 декабря 2026 года. В отдельном PostgreSQL 17 прошли 68 автоматических тестов. Команды запуска и сценарий для команды приведены в CHECK.md.
 
 | Проверка | Результат |
 |---|---|
