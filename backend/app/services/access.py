@@ -6,6 +6,15 @@ from fastapi import Depends, HTTPException, Request
 from psycopg.rows import dict_row
 
 
+class ApiError(HTTPException):
+    """Ошибка со своим кодом (error) и дополнительными полями, например fieldErrors."""
+
+    def __init__(self, status, message, code=None, **extra):
+        super().__init__(status, message)
+        self.code = code
+        self.extra = extra
+
+
 def database():
     # При ошибке psycopg откатит всю операцию.
     with psycopg.connect(row_factory=dict_row, connect_timeout=3) as db:
