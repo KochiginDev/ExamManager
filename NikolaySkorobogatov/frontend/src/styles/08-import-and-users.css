@@ -10,9 +10,9 @@
 .admin-user-toolbar {display:flex;align-items:center;gap:8px;min-width:0;}
 .admin-user-toolbar input[type="search"] {flex:1;min-width:0;width:100%;}
 button.select-all-users.secondary {display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:38px;padding:7px 12px;}
-button.select-all-users.secondary.selected {background:#e5eee5;border-color:#719686;color:#234c40;}
+button.select-all-users.secondary.selected {background:var(--surface-hover);border-color:var(--control-border);color:var(--brand-text);}
 .select-all-cross {font-size:1.2em;line-height:1;}
-.admin-user-multi > summary .task-total {margin-left:0;color:#234c40;font-weight:600;}
-.admin-user-empty {padding:8px;color:#456358;}
+.admin-user-multi > summary .task-total {margin-left:0;color:var(--brand-text);font-weight:600;}
+.admin-user-empty {padding:8px;color:var(--muted);}
 .admin-tag-search input {width:100%;}
 @media(max-width:520px){.admin-user-toolbar {flex-wrap:wrap;}.admin-user-toolbar input[type="search"]{flex:1 1 100%;}}

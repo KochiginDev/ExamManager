@@ -1,11 +1,23 @@
 /* Палитра и общие размеры интерфейса. */
 :root {
-  --forest: #103c33;
-  --ink: #14392f;
-  --muted: #456358;
-  --lime: #d3f982;
-  --surface: #f7f8f2;
-  --line: #d3e1d7;
+  --brand: #195dd4;
+  --brand-dark: #143b75;
+  --brand-hover: #174ca8;
+  --brand-text: #244776;
+  --ink: #142b4c;
+  --muted: #4c627f;
+  --accent: #bcd8ff;
+  --accent-hover: #a9ccff;
+  --surface: #f3f7ff;
+  --surface-soft: #f5f8ff;
+  --surface-panel: #f9fbff;
+  --surface-tint: #e9f1ff;
+  --surface-hover: #e1edff;
+  --line: #d6e2f4;
+  --line-strong: #c3d5ef;
+  --control-border: #748fb9;
+  --focus: #2671e6;
+  --dialog-scrim: #102b505c;
   color: var(--ink);
   background: var(--surface);
   font-size: 16px;
@@ -14,18 +26,18 @@
 body { margin: 0; font-family: 'Segoe UI', sans-serif; line-height: 1.5; }
 button, select, input, textarea { font: inherit; }
 button, input, select, textarea {
-  border: 1px solid #89a698;
+  border: 1px solid var(--control-border);
   border-radius: 10px;
   padding: 10px 14px;
   min-height: 44px;
 }
-input, select, textarea { background: #fff; color: inherit; max-width: 100%; }
-button { background: #184c3d; color: #fff; font-weight: 600; cursor: pointer; }
-button:hover:not(:disabled) { background: #103c33; }
+input, select, textarea { accent-color: var(--brand); background: #fff; color: inherit; max-width: 100%; }
+button { background: var(--brand); color: #fff; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--brand-hover); }
 button:disabled { opacity: .65; cursor: wait; }
-button.secondary { color: #234c40; background: #f5f8f2; }
-button.secondary:hover:not(:disabled) { background: #e4eee3; }
-:focus-visible { outline: 3px solid #3b7966; outline-offset: 3px; }
+button.secondary { color: var(--brand-text); background: var(--surface-soft); }
+button.secondary:hover:not(:disabled) { background: var(--surface-hover); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 h1, h2, h3, p, ul, ol { margin: 0; }
 h1 { font-size: clamp(28px, 4vw, 40px); }
 h2 { font-size: 23px; overflow-wrap: anywhere; }
@@ -34,8 +46,8 @@ h3 { font-size: 19px; }
 .stack { display: grid; gap: 14px; }
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .heading { justify-content: space-between; }
-.heading strong { color: #184c3d; font-size: 24px; }
-.panel { border: 1px solid #d3e1d7; padding: clamp(16px, 4vw, 28px); background: #fff; border-radius: 18px; box-shadow: 0 6px 22px #184c3d10; }
+.heading strong { color: var(--brand); font-size: 24px; }
+.panel { border: 1px solid var(--line); padding: clamp(16px, 4vw, 28px); background: #fff; border-radius: 18px; box-shadow: 0 6px 22px #143b7514; }
 .auth {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -54,8 +66,8 @@ h3 { font-size: 19px; }
   width: var(--brand-size);
   height: var(--brand-size);
   border-radius: 27%;
-  background: var(--lime);
-  color: var(--forest);
+  background: var(--accent);
+  color: var(--brand-dark);
   font: 800 calc(var(--brand-size) * .63)/1 'Segoe UI', sans-serif;
 }
 .workspace-header { gap: 12px; }
@@ -71,16 +83,16 @@ h3 { font-size: 19px; }
   .workspace-nav button { flex: 1 1 auto; }
 }
 label { display: grid; gap: 6px; font-weight: 600; }
-.box { padding: 16px; border: 1px solid #d3e1d7; border-radius: 12px; background: #f5f8f2; }
+.box { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
 .note { white-space: pre-wrap; overflow-wrap: anywhere; }
 .task-role {
   padding: 3px 10px;
-  border: 1px solid #c2d5c7;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: #e9f1e8;
-  color: #294d42;
+  background: var(--surface-tint);
+  color: var(--brand-text);
   font-size: 0.88rem;
   font-weight: 600;
 }
-.tag { display: inline-flex; align-items: center; gap: 8px; border-radius: 14px; padding: 5px 11px; background: #e2eee4; }
+.tag { display: inline-flex; align-items: center; gap: 8px; border-radius: 14px; padding: 5px 11px; background: var(--surface-tint); }
 .tag button { padding: 0 10px; }
